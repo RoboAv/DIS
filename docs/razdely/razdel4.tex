@@ -1,0 +1,217 @@
+\setlength{\parskip}{0.45em}
+\section[Логическое проектирование]{\raggedright Логическое проектирование}
+\subsection[ER-диаграмма базы данных]{\raggedright ER-диаграмма базы данных}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{logical_er_elk.png}
+\caption{ER-диаграмма базы данных логического уровня с кратностями IE}
+\label{fig:logical-er}
+\end{figure}
+\clearpage
+\subsection[Схема реляционной базы данных]{\raggedright Схема реляционной базы данных}
+Знак \# перед именем атрибута обозначает первичный ключ отношения.\par
+\begin{singlespace}
+\small
+\newcommand{\relation}[3]{%
+  \noindent\begin{minipage}{\linewidth}
+  \raggedright \(R_{#1}\colon\) \texttt{\detokenize{#2}(}\\
+  \texttt{\#\detokenize{#3})}
+  \end{minipage}\par
+}
+\relation{1}{natural_person}{id, last_name, first_name, patronymic, passport_series, passport_number, birth_date, citizenship, address}
+\relation{2}{legal_entity}{id, name, legal_form, tin, ogrn, okved_code, status, address, licence}
+\relation{3}{participation}{id, person_id, legal_entity_id, role, ownership_share, basis}
+\relation{4}{ownership}{id, owner_id, owned_entity_id, share, basis}
+\relation{5}{consent}{id, person_id, legal_entity_id, processing_purpose, basis, valid_until, status}
+\relation{6}{financial_statement}{id, legal_entity_id, form, period_start, period_end, currency_code, prepared_on}
+\relation{7}{indicator}{id, financial_statement_id, kind, period_start, period_end, value, source, recorded_on}
+\relation{8}{application}{id, legal_entity_id, credit_terms_id, number, application_date, channel_code, amount, term_months, status, purpose_code}
+\relation{9}{credit_terms}{id, product, currency_code, amount_limit, term_limit_months, collateral_required}
+\relation{10}{indicator_assessment}{id, indicator_id, application_id, weight, threshold, outcome}
+\relation{11}{corporate_approval}{id, application_id, decision_body, decision_on, deal_type, approved_amount}
+\relation{12}{collateral}{id, application_id, kind, pledged_asset, appraised_value, encumbrance}
+\relation{13}{conclusion}{id, application_id, result, risk_level, valid_until, refusal_reason}
+\relation{14}{mandatory_check}{id, application_id, consent_id, participation_id, type_code, rule, result, source, checked_on}
+\relation{15}{check_document}{id, mandatory_check_id, file_name, storage_key, document_type, document_date}
+\relation{16}{interim_result}{id, mandatory_check_id, author_id, result_text, recorded_on}
+\relation{17}{application_channel}{code, name}
+\relation{18}{assessment_purpose}{code, name}
+\relation{19}{check_type}{code, name}
+\relation{20}{currency}{code, name}
+\relation{21}{user_account}{id, login, password_hash, role, status}
+\end{singlespace}
+\subsection[Схемы основных запросов на реляционной алгебре]{\raggedright Схемы основных запросов на реляционной алгебре}
+\begin{singlespace}
+\allowdisplaybreaks[1]
+\setlength{\abovedisplayskip}{0.65em plus 0.2em minus 0.15em}
+\setlength{\belowdisplayskip}{0.65em plus 0.2em minus 0.15em}
+\newcommand{\ra}[1]{\text{\ttfamily\detokenize{#1}}}
+Номера \(R_i\) соответствуют отношениям п.~4.2. В каждом запросе \(T_i\) обозначает промежуточное отношение. В записи \(X[p]\) условие \(p\) задаёт отбор, а в записи \(X[x,y]\) список атрибутов задаёт проекцию. Запись \(X[p]Y\) обозначает соединение по условию \(p\). Префикс отношения, например \(R_2.\ra{id}\), уточняет источник атрибута.\par
+В формулах используются сокращённые имена атрибутов.\par
+\noindent
+\begin{tabular}{@{}l@{\quad}l@{\hspace{2em}}l@{\quad}l@{}}
+\(j\) & \texttt{legal\_entity\_id} & \(g\) & \texttt{purpose\_code} \\
+\(f\) & \texttt{person\_id} & \(c\) & \texttt{credit\_terms\_id} \\
+\(a\) & \texttt{application\_id} & \(o\) & \texttt{owner\_id} \\
+\(h\) & \texttt{channel\_code} & \(e\) & \texttt{owned\_entity\_id} \\
+\(d\) & \texttt{application\_date} & \(i\) & \texttt{indicator\_id}
+\end{tabular}\par
+
+\noindent\textbf{Запрос 1. Организация по ИНН и её участия}\par\nopagebreak
+Получение карточки организации с ИНН \(I\) и сведений о физических лицах, связанных с ней.
+\[
+\begin{aligned}
+T_1 &= R_2[\ra{tin}=I] \\
+T_2 &= T_1[T_1.\ra{id}=R_3.j]R_3 \\
+T_3 &= T_2[R_3.f=R_1.\ra{id}]R_1 \\
+R_{\text{орг}} &= T_1[\ra{id},\ra{name},\ra{legal_form},\ra{status},\ra{licence}] \\
+R_{\text{уч}} &= T_3[R_3.\ra{id},R_3.f,R_1.\ra{last_name},R_1.\ra{first_name},\\
+   &\qquad R_1.\ra{patronymic},R_3.\ra{role},R_3.\ra{ownership_share}]
+\end{aligned}
+\]
+Карточка остаётся в \(R_{\text{орг}}\), если у организации нет записей об участии.\par
+
+\noindent\textbf{Запрос 2. Заявки заданного статуса за период}\par\nopagebreak
+Отбор заявок со статусом \(S\) за период от \(D_1\) до \(D_2\) включительно.
+\[
+\begin{aligned}
+T_1 &= R_8[\ra{status}=S \land D_1\le d \land d\le D_2] \\
+T_2 &= T_1[T_1.h=R_{17}.\ra{code}]R_{17} \\
+T_3 &= T_2[T_1.g=R_{18}.\ra{code}]R_{18} \\
+T_4 &= T_3[T_1.c=R_9.\ra{id}]R_9 \\
+R_{\text{рез}} &= T_4[T_1.\ra{number},T_1.d,R_{17}.\ra{name},T_1.\ra{amount},\\
+   &\qquad R_{18}.\ra{name},R_9.\ra{product}]
+\end{aligned}
+\]
+Две колонки \texttt{name} содержат соответственно название канала подачи и название цели проверки.\par
+
+\noindent\textbf{Запрос 3. Цепочка владения и участия её организаций}\par\nopagebreak
+Получение шагов владения от организации с идентификатором \(B\) и сведений об участии физических лиц.
+\[
+\begin{aligned}
+T_1 &= R_4[\ra{id},o,e,\ra{share}] \\
+E_0 &= T_1[o=B] \\
+T_2^{(k)} &= E_k[E_k.e=T_1.o]T_1 \\
+E_{k+1} &= E_k\cup T_2^{(k)}[T_1.\ra{id},T_1.o,T_1.e,T_1.\ra{share}]
+\end{aligned}
+\]
+Шаг повторяется до равенства \(E_{k+1}=E_k\). Полученное отношение \(E\) содержит достижимые записи владения без повторов. Косвенная доля по отдельной цепочке без повторных организаций равна произведению долей её звеньев.
+\[
+\begin{aligned}
+T_3 &= R_2[\ra{id}=B] \\
+T_4 &= R_2[R_2.\ra{id}=E.e]E \\
+T_5 &= T_3[\ra{id}]\cup T_4[R_2.\ra{id}] \\
+T_6 &= T_5[T_5.\ra{id}=R_3.j]R_3 \\
+T_7 &= T_6[R_3.f=R_1.\ra{id}]R_1 \\
+R_{\text{влад}} &= E[\ra{id},o,e,\ra{share}] \\
+R_{\text{уч}} &= T_7[R_3.\ra{id},R_3.j,R_3.f,R_1.\ra{last_name},R_1.\ra{first_name},\\
+   &\qquad R_1.\ra{patronymic},R_3.\ra{role},R_3.\ra{ownership_share}]
+\end{aligned}
+\]
+В \(T_5\) входят исходная организация и все организации, достигнутые по цепочке владения.\par
+
+\noindent\textbf{Запрос 4. Пакет данных по заявке}\par\nopagebreak
+Получение сведений об организации, кредитных условиях, проверках, учтённых показателях и заключениях для заявки \(A\).
+\[
+\begin{aligned}
+T_1 &= R_8[\ra{id}=A] \\
+T_2 &= T_1[T_1.j=R_2.\ra{id}]R_2 \\
+T_3 &= T_2[T_1.c=R_9.\ra{id}]R_9 \\
+T_4 &= R_{14}[a=A] \\
+T_5 &= R_{10}[a=A] \\
+T_6 &= R_{13}[a=A] \\
+R_{\text{кар}} &= T_3[T_1.\ra{id},R_2.\ra{name},R_2.\ra{tin},R_9.\ra{id},R_9.\ra{product},\\
+   &\qquad R_9.\ra{currency_code},R_9.\ra{amount_limit},\\
+   &\qquad R_9.\ra{term_limit_months},R_9.\ra{collateral_required}] \\
+R_{\text{пров}} &= T_4[\ra{id},\ra{type_code},\ra{rule},\ra{source},\ra{checked_on},\ra{result}] \\
+R_{\text{учт}} &= T_5[\ra{id},i,\ra{weight},\ra{threshold},\ra{outcome}] \\
+R_{\text{закл}} &= T_6[\ra{id},\ra{valid_until},\ra{refusal_reason},\ra{result},\ra{risk_level}]
+\end{aligned}
+\]
+Три списка формируются отдельно от карточки. Каждая проверка, запись <<Учтено>> и заключение появляются в своём списке один раз.\par
+
+\noindent\textbf{Запрос 5. Количество заключений по результатам за период}\par\nopagebreak
+Получение записей о заключениях по заявкам, дата которых входит в период от \(D_1\) до \(D_2\).
+\[
+\begin{aligned}
+T_1 &= R_8[D_1\le d \land d\le D_2] \\
+T_2 &= T_1[T_1.\ra{id}=R_{13}.a]R_{13} \\
+R_{\text{рез}} &= T_2[R_{13}.\ra{id},R_{13}.\ra{result}]
+\end{aligned}
+\]
+Для каждого результата подсчитывается число идентификаторов заключений из \(R_{\text{рез}}\). Несколько заключений по одной заявке учитываются отдельно.\par
+
+\noindent\textbf{Запрос 6. Средняя сумма заявки по продукту и валюте}\par\nopagebreak
+Получение суммы заявки, названия продукта и валюты кредитных условий.
+\[
+\begin{aligned}
+T_1 &= R_8[R_8.c=R_9.\ra{id}]R_9 \\
+R_{\text{рез}} &= T_1[R_8.\ra{id},R_9.\ra{product},R_9.\ra{currency_code},R_8.\ra{amount}]
+\end{aligned}
+\]
+По каждой паре <<продукт и валюта>> сумма значений \texttt{amount} делится на число заявок. Идентификатор заявки в проекции сохраняет заявки с одинаковой суммой.\par
+
+\noindent\textbf{Запрос 7. Количество заявок по дню недели и месяцу}\par\nopagebreak
+Получение дат подачи заявок.
+\[
+R_{\text{рез}} = R_8[\ra{id},d]
+\]
+Для каждой даты определяется день недели и месяц. Для каждой пары <<день недели и месяц>> подсчитывается число заявок.\par
+
+\noindent\textbf{Запрос 8. Количество заявок по каналу подачи}\par\nopagebreak
+Получение списка каналов и соответствующих им заявок.
+\[
+\begin{aligned}
+T_1 &= R_{17}[\ra{code},\ra{name}] \\
+T_2 &= T_1[T_1.\ra{code}=R_8.h]R_8 \\
+R_{\text{рез}} &= T_2[T_1.\ra{code},T_1.\ra{name},R_8.\ra{id}]
+\end{aligned}
+\]
+Для каждого кода канала в \(T_1\) подсчитываются его заявки в \(R_{\text{рез}}\). Каналы без заявок получают значение 0.\par
+
+\noindent\textbf{Запрос 9. Среднее число обязательных проверок по цели}\par\nopagebreak
+Получение списка заявок без черновиков и относящихся к ним обязательных проверок.
+\[
+\begin{aligned}
+T_1 &= R_8[\ra{status}\ne\ra{'draft'}] \\
+T_2 &= T_1[T_1.g=R_{18}.\ra{code}]R_{18} \\
+T_3 &= T_2[T_1.\ra{id}=R_{14}.a]R_{14} \\
+R_{\text{заяв}} &= T_2[T_1.\ra{id},R_{18}.\ra{code},R_{18}.\ra{name}] \\
+R_{\text{пров}} &= T_3[T_1.\ra{id},R_{14}.\ra{id}]
+\end{aligned}
+\]
+Для каждой заявки из \(R_{\text{заяв}}\) подсчитываются проверки из \(R_{\text{пров}}\). Заявка без проверок даёт 0. Для каждой цели суммарное число проверок делится на число заявок этой цели.\par
+
+\noindent\textbf{Запрос 10. Наиболее частая причина отказа}\par\nopagebreak
+Получение заключений с результатом \texttt{refused} и указанной причиной отказа.
+\[
+\begin{aligned}
+T_1 &= R_{13}[\ra{result}=\ra{'refused'}] \\
+T_2 &= T_1[\text{указана } \ra{refusal_reason}] \\
+R_{\text{рез}} &= T_2[\ra{id},\ra{refusal_reason}]
+\end{aligned}
+\]
+По каждой причине подсчитывается число заключений. Выбираются все причины с максимальным числом. Если причин в \(R_{\text{рез}}\) нет, результат пуст.\par
+\end{singlespace}
+\clearpage
+\subsection[Диаграмма логического взаимодействия]{\raggedright Диаграмма логического взаимодействия}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{sequence_submission_elk.png}
+\caption{Подача заявки}
+\label{fig:sequence-submission}
+\end{figure}
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{sequence_add_positions_elk.png}
+\caption{Внесение новых позиций в заявку}
+\label{fig:sequence-add-positions}
+\end{figure}
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{sequence_decision_elk.png}
+\caption{Вынесение решения по заявке}
+\label{fig:sequence}
+\end{figure}

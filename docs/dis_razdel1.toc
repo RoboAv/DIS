@@ -6,6 +6,6 @@
 \contentsline {subsection}{\numberline {1.4}Конкретизация предметной области (границы автоматизации)}{5}{subsection.1.4}%
 \contentsline {subsection}{\numberline {1.5}Пользователи системы и матрица ролей}{7}{subsection.1.5}%
 \contentsline {subsection}{\numberline {1.6}Сроки хранения и регламент обновления информации}{7}{subsection.1.6}%
-\contentsline {subsection}{\numberline {1.7}События, изменяющие состояние системы}{9}{subsection.1.7}%
-\contentsline {subsection}{\numberline {1.8}Модель жизненного цикла системы}{10}{subsection.1.8}%
-\contentsline {subsection}{\numberline {1.9}Выбор инструментальных средств проектирования}{10}{subsection.1.9}%
+\contentsline {subsection}{\numberline {1.7}События, изменяющие состояние системы}{10}{subsection.1.7}%
+\contentsline {subsection}{\numberline {1.8}Модель жизненного цикла системы}{11}{subsection.1.8}%
+\contentsline {subsection}{\numberline {1.9}Выбор инструментальных средств проектирования}{11}{subsection.1.9}%

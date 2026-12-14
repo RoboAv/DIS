@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.12) (preloaded format=xelatex 2026.10.6)  27 OCT 2026 12:14
+This is XeTeX, Version 3.141592653-2.6-0.999997 (MiKTeX 25.12) (preloaded format=xelatex 2026.10.6)  9 NOV 2026 11:49
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -614,44 +614,50 @@ LaTeX Font Info:    External font `cmex7' loaded for size
 \openout4 = `dis_razdel1.toc'.
 
  [1] (razdely/razdel1.tex [2]
-Underfull \hbox (badness 2503) in paragraph at lines 32--33
+Underfull \hbox (badness 2503) in paragraph at lines 23--24
 \TU/TimesNewRoman(1)/m/n/14.4 Проверка принадлежит заявке. Связь «по лицу» необ
 язательна и
  []
 
 
-Underfull \hbox (badness 1515) in paragraph at lines 32--33
+Underfull \hbox (badness 1515) in paragraph at lines 23--24
 \TU/TimesNewRoman(1)/m/n/14.4 нужна для полномочий, бенефициара и публичного до
 лжностного
  []
 
 
-Underfull \hbox (badness 3557) in paragraph at lines 32--33
+Underfull \hbox (badness 3557) in paragraph at lines 23--24
 \TU/TimesNewRoman(1)/m/n/14.4 закрывает путь к положительному заключению. Вес у
  правовой
  []
 
 [3] [4] [5] [6]
-Underfull \hbox (badness 10000) in paragraph at lines 81--82
+Underfull \hbox (badness 10000) in paragraph at lines 65--66
 []\TU/TimesNewRoman(1)/m/n/14.4 выносить заключение по проверкам,
  []
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[7] [8]
-Underfull \hbox (badness 5893) in paragraph at lines 112--113
+[7] [8] [9]
+Underfull \hbox (badness 5893) in paragraph at lines 91--92
 []\TU/TimesNewRoman(1)/m/n/14.4 регистрация или обновление юридического лица: с
 татус, адрес,
  []
 
-[9]
-Underfull \hbox (badness 1558) in paragraph at lines 143--144
-[]\TU/TimesNewRoman(1)/m/n/14.4 На концептуальном уровне диаграммы выделяют осн
-овные объекты
+[10])
+Underfull \hbox (badness 1210) in paragraph at lines 109--83
+\TU/TimesNewRoman(1)/m/n/14.4 На концептуальном уровне перечислены объекты обла
+сти: юридическое
  []
 
-[10]) [11] (dis_razdel1.aux)
+
+Underfull \hbox (badness 1152) in paragraph at lines 109--83
+\TU/TimesNewRoman(1)/m/n/14.4 PostgreSQL: таблицы проверки, транзакции, огранич
+ения целостности и
+ []
+
+[11] [12] (dis_razdel1.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
@@ -662,10 +668,10 @@ Package rerunfilecheck Info: File `dis_razdel1.out' has not changed.
 Here is how much of TeX's memory you used:
  14891 strings out of 402986
  296076 string characters out of 5452850
- 775155 words of memory out of 5000000
+ 776155 words of memory out of 5000000
  43419 multiletter control sequences out of 15000+600000
  629773 words of font info for 87 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 73i,10n,93p,678b,463s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 73i,11n,93p,1411b,467s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on dis_razdel1.pdf (12 pages).
+Output written on dis_razdel1.pdf (13 pages).

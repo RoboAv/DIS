@@ -19,11 +19,18 @@
 \usepackage{graphicx}
 \usepackage{array}
 \usepackage{float}
+\usepackage{longtable}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,
+    keepspaces=true,showstringspaces=false,aboveskip=0.5em,belowskip=0.5em}
+\usepackage{amsmath}
+\usepackage{amssymb}
 \graphicspath{{figures/}}
 \usepackage{caption}
 \captionsetup{font=normalsize,skip=8pt,justification=centering}
 \renewcommand{\labelitemi}{\textbullet}
 
+\usepackage{pdflscape}
 \usepackage{pdfpages}
 \usepackage{hyperref}
 \hypersetup{hidelinks,unicode,pdftitle={Проектирование информационной системы валидации юридического лица для получения кредита}}
@@ -75,13 +82,17 @@
 }
 
 \renewcommand{\contentsname}{Содержание}
+\begin{spacing}{1.15}
 \tableofcontents
+\end{spacing}
 \newpage
 
 \input{razdely/razdel1}
 \input{razdely/razdel2}
 \input{razdely/razdel3}
+\input{razdely/razdel4}
+\input{razdely/razdel5}
+\input{razdely/razdel6}
+\input{razdely/prilozhenie_sokrashcheniya}
 
 \end{document}
-
-
