@@ -1,0 +1,153 @@
+@startuml validation_context
+!pragma layout elk
+left to right direction
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 16
+skinparam dpi 192
+skinparam shadowing false
+skinparam ArrowColor #425A70
+skinparam rectangleBorderColor #425A70
+skinparam actorStyle awesome
+
+actor "Представитель\nюридического лица" as representative
+actor "Клиентский менеджер" as manager
+actor "Кредитный аналитик" as analyst
+actor "Андеррайтер" as underwriter
+actor "Специалист финансового\nмониторинга" as monitor
+actor "Руководитель" as lead
+actor "Администратор\nправил хранения" as retention
+actor "Администратор\nсистемы" as administrator
+rectangle "ИС валидации юридического лица\n[Программная система]\n\nЗаявки, проверки и заключения" as system #DDEBF5
+rectangle "Интернет-банк\n[Внешняя система]" as bank #EFF2F4
+rectangle "БКИ, налоговые и\nсудебные источники\n[Внешние системы]" as sources #EFF2F4
+rectangle "Контур выдачи\n[Внешняя система]" as credit #EFF2F4
+
+representative --> bank : сведения и свои результаты
+bank --> system : передаёт обращение, получает результат
+manager --> system : ведёт и отправляет заявку
+analyst --> system : вносит показатели
+underwriter --> system : выносит заключение
+monitor --> system : проверяет владение
+lead --> system : читает отчёты
+retention --> system : задаёт правила хранения
+administrator --> system : управляет ролями
+system --> sources : запрашивает сведения
+credit --> system : получает заключение
+@enduml
+
+@startuml validation_containers
+!pragma layout elk
+top to bottom direction
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 16
+skinparam dpi 192
+skinparam shadowing false
+skinparam ArrowColor #425A70
+skinparam rectangleBorderColor #425A70
+skinparam actorStyle awesome
+
+actor "Сотрудники банка\n[7 внутренних ролей]" as staff
+rectangle "Интернет-банк\n[Внешняя система]" as bank #EFF2F4
+rectangle "Контур выдачи\n[Внешняя система]" as credit #EFF2F4
+rectangle "БКИ, налоговые и\nсудебные источники\n[Внешние системы]" as sources #EFF2F4
+
+rectangle "ИС валидации юридического лица" {
+  rectangle "Веб-интерфейс сотрудников\n[Контейнер: HTML, JavaScript]\nКарточки, заявки, проверки и отчёты" as web #E7F0F8
+  rectangle "Сервер приложения\n[Контейнер: Python, FastAPI]\nПравила проверки, API и отчётность" as api #DDEBF5
+  database "Реляционная база\n[Контейнер: PostgreSQL]\nПакеты, справочники, учётные записи" as db #EDF3F7
+  database "Хранилище материалов\n[Контейнер: S3-совместимое хранилище]\nДокументы и журнал действий" as files #EDF3F7
+}
+
+staff --> web : работает в браузере [HTTPS]
+web --> api : читает и меняет данные [HTTPS/JSON]
+bank --> api : обращение и состояние [HTTPS/JSON]
+credit --> api : заключение [HTTPS/JSON]
+api --> sources : запросы через адаптеры [HTTPS]
+api --> db : читает и пишет строки [SQL/TLS]
+api --> files : читает и пишет объекты [HTTPS]
+@enduml
+
+@startuml validation_components
+!pragma layout elk
+top to bottom direction
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 16
+skinparam dpi 192
+skinparam shadowing false
+skinparam ArrowColor #425A70
+skinparam rectangleBorderColor #425A70
+
+rectangle "Веб-интерфейс и клиенты API\n[Внешние для контейнера]" as callers #EFF2F4
+rectangle "Сервер приложения [Python, FastAPI]" {
+  rectangle "Контроллеры API\nПринимают команды и запросы" as controllers #E7F0F8
+  rectangle "Контроль доступа\nРоли и принадлежность заявки" as access #E7F0F8
+  rectangle "Служба валидации\nПакет заявки и границы транзакции" as service #DDEBF5
+  rectangle "Правила валидации\nСогласия, доли, проверки, выводы" as rules #E7F0F8
+  rectangle "Адаптеры источников\nСведения по проверкам" as integrations #E7F0F8
+  rectangle "Репозитории\nХранение пакета и настроек" as repositories #E7F0F8
+  rectangle "Служба документов и аудита\nФайлы и события сотрудников" as audit #E7F0F8
+  rectangle "Служба отчётности\nАгрегаты и экспорт PDF" as reports #E7F0F8
+}
+
+database "PostgreSQL" as db #EFF2F4
+database "Хранилище материалов" as storage #EFF2F4
+rectangle "Внешние источники" as sources #EFF2F4
+
+callers --> controllers : HTTPS/JSON
+controllers --> access : проверяет доступ
+controllers --> service : передаёт команду
+controllers --> reports : запрашивает отчёт
+access --> repositories : читает роль и карточку
+service --> rules : применяет правила
+service --> integrations : получает сведения
+service --> repositories : сохраняет пакет
+service --> audit : передаёт файл и событие
+reports --> repositories : читает агрегаты
+integrations --> sources : HTTPS
+repositories --> db : SQL/TLS
+audit --> storage : HTTPS
+@enduml
+
+@startuml validation_deployment
+!pragma layout elk
+top to bottom direction
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 16
+skinparam dpi 192
+skinparam shadowing false
+skinparam ArrowColor #425A70
+skinparam rectangleBorderColor #425A70
+
+rectangle "Рабочее место сотрудника\n[Браузер]" as staff #EFF2F4
+rectangle "Интернет-банк и контур выдачи\n[Узлы банковских систем]" as bank #EFF2F4
+rectangle "БКИ, налоговые и судебные источники\n[Внешние узлы]" as sources #EFF2F4
+
+node "Прикладная зона банка" {
+  node "Узел доступа [Nginx]" {
+    rectangle "Веб-интерфейс\nСтатические файлы" as web #E7F0F8
+    rectangle "Обратный прокси\nМаршрутизация API" as proxy #E7F0F8
+  }
+  node "Узлы приложения [Linux]" {
+    rectangle "Сервер приложения\nPython / FastAPI" as api #DDEBF5
+  }
+}
+node "Зона данных" {
+  node "Узел СУБД [Linux]" {
+    database "Реляционная база\nPostgreSQL" as db #EDF3F7
+  }
+  node "Узел файлового хранения" {
+    database "Хранилище материалов\nS3-совместимое API" as files #EDF3F7
+  }
+  database "Репозиторий резервных копий" as backups #EFF2F4
+}
+
+staff --> web : HTTPS
+staff --> proxy : HTTPS / API
+bank --> proxy : HTTPS / API
+proxy --> api : HTTPS
+api --> sources : HTTPS
+api --> db : SQL/TLS
+api --> files : HTTPS
+db --> backups : снимки и WAL
+files --> backups : резервные копии объектов
+@enduml

@@ -1,0 +1,116 @@
+@startuml
+!pragma layout elk
+left to right direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+skinparam nodesep 22
+skinparam ranksep 30
+
+skinparam classBackgroundColor<<reference>> #EDF2F6
+
+entity "natural_person" as Person {
+  id : bigint <<PK>>
+  --
+  last_name : text
+  first_name : text
+  patronymic : text ?
+  passport_series : text
+  passport_number : text
+  birth_date : date
+  citizenship : text
+  address : text
+}
+
+entity "legal_entity" as Company {
+  id : bigint <<PK>>
+  --
+  name : text
+  legal_form : text
+  tin : text <<UK>>
+  ogrn : text <<UK>>
+  okved_code : text
+  status : legal_entity_status
+  address : text
+  licence : text ?
+}
+
+entity "participation" as Part {
+  id : bigint <<PK>>
+  --
+  person_id : bigint <<FK>>
+  legal_entity_id : bigint <<FK>>
+  role : participation_role
+  ownership_share : numeric ?
+  basis : text
+}
+
+entity "ownership" as Hold {
+  id : bigint <<PK>>
+  --
+  owner_id : bigint <<FK>>
+  owned_entity_id : bigint <<FK>>
+  share : numeric
+  basis : text
+}
+
+entity "consent" as Consent {
+  id : bigint <<PK>>
+  --
+  person_id : bigint ? <<FK>>
+  legal_entity_id : bigint ? <<FK>>
+  processing_purpose : text
+  basis : text
+  valid_until : date
+  status : consent_status
+}
+
+entity "financial_statement" as Report {
+  id : bigint <<PK>>
+  --
+  legal_entity_id : bigint <<FK>>
+  form : text
+  period_start : date
+  period_end : date
+  currency_code : text <<FK>>
+  prepared_on : date
+}
+
+entity "indicator" as Fact {
+  id : bigint <<PK>>
+  --
+  financial_statement_id : bigint ? <<FK>>
+  kind : text
+  period_start : date
+  period_end : date
+  value : numeric
+  source : text
+  recorded_on : date
+}
+
+Person ||--o{ Part
+Company ||--o{ Part
+Company ||--o{ Hold : owner
+Company ||--o{ Hold : owned entity
+Person |o--o{ Consent : person
+Company |o--o{ Consent : company
+Company ||--o{ Report
+Report |o--o{ Fact
+
+legend bottom
+PK = primary key; FK = foreign key; UK = unique key; ? = nullable.
+A consent has exactly one of person_id and legal_entity_id.
+financial_statement.currency_code references currency.code.
+Retention policy records a legal basis, a period and its start event for each category.
+client: persons, companies, participation, ownership and consent.
+indicator: financial statements and indicators.
+package: applications, checks and their materials, indicator assessments, approvals, collateral and conclusions.
+terms: credit terms revisions.
+endlegend
+@enduml

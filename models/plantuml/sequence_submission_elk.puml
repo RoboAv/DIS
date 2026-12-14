@@ -1,0 +1,79 @@
+@startuml
+!pragma layout elk
+hide footbox
+skinparam shadowing false
+skinparam dpi 250
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+skinparam sequenceLifeLineBorderColor #40566B
+
+actor "Представитель\nорганизации" as Client
+actor "Клиентский\nменеджер" as Manager
+box "Компоненты приложения" #F2F6FB
+  participant "Заявки" as Apps
+  participant "Организации\nи согласия" as Parties
+  participant "Кредитные\nусловия" as Terms
+  participant "Обязательные\nпроверки" as Checks
+end box
+database "База\nданных" as DB
+participant "Внешний\nисточник" as Source
+
+Client -> Manager : передать данные заявки\nи сведения об организации,\nлицах и долях
+Manager -> Apps ++ : открыть оформление
+Apps -> Apps : проверить право на оформление
+break доступ запрещён
+  Apps --> Manager : сообщить об отсутствии доступа
+end
+Apps -> Parties ++ : найти организацию\nи участников
+return сведения о заявителе
+Apps -> Terms ++ : получить редакции условий
+return доступные редакции
+return данные для черновика
+
+Manager -> Apps ++ : передать сведения и параметры\n(сумма, срок, канал, цель, условия)\nи сохранить черновик
+Apps -> DB ++ : сохранить карточку, участия и черновик
+return результат сохранения
+break ошибка сохранения черновика
+  Apps --> Manager : показать ошибку сохранения
+end
+return номер и статус «черновик»
+
+Manager -> Apps ++ : отправить заявку на проверку
+Apps -> DB ++ : прочитать черновик и выбранные условия
+return данные и статус
+Apps -> Apps : проверить право отправки,\nкомплектность и условия
+break отправка недоступна или сведения неполны
+  Apps --> Manager : показать причину и текущий статус
+end
+
+Apps -> Parties ++ : прочитать участников,\nвладение и согласия
+return сведения для проверок
+Apps -> Checks ++ : выполнить первичные проверки
+Checks -> Checks : определить виды проверок\nи внешние источники
+alt для внешнего запроса нет действующего согласия
+  Checks --> Apps : требуется согласие
+else проверку можно начать
+  opt требуются внешние сведения
+    Checks -> Source ++ : запросить данные по согласию
+    return сведения или ошибка доступа
+  end
+  Checks --> Apps : результаты проверок с нормой,\nисточником и датой либо причина сбоя
+end
+deactivate Checks
+
+break требуется согласие или нет ни одного результата проверки
+  Apps --> Manager : показать причину, оставить статус «черновик»
+end
+
+Apps -> DB ++ : одной транзакцией проверить статус,\nзаписать проверки и статус «на проверке»
+return результат сохранения
+alt транзакция завершена
+  Apps --> Manager : подтвердить подачу,\nвернуть номер и статус
+  Manager --> Client : сообщить номер и статус\n«на проверке»
+else ошибка записи или статус изменился
+  Apps --> Manager : показать ошибку и предложить\nперечитать заявку
+end
+deactivate Apps
+@enduml

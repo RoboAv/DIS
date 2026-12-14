@@ -1,0 +1,68 @@
+@startuml
+!pragma layout elk
+hide footbox
+skinparam shadowing false
+skinparam dpi 250
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+skinparam sequenceLifeLineBorderColor #40566B
+
+actor "Андеррайтер" as Underwriter
+box "Компоненты приложения" #F2F6FB
+  participant "Заключения" as Verdicts
+  participant "Заявки" as Apps
+  participant "Обязательные\nпроверки" as Checks
+  participant "Учёт\nпоказателей" as Indicators
+end box
+database "База\nданных" as DB
+
+Underwriter -> Verdicts ++ : открыть заявку для решения или пересмотра
+Verdicts -> Apps ++ : получить заявку и её статус
+return заявка, условия, одобрение и обеспечение
+break заявка недоступна для вынесения решения
+  Verdicts --> Underwriter : сообщить причину
+end
+Verdicts -> Checks ++ : прочитать проверки и материалы
+return проверки, документы и результаты
+Verdicts -> Indicators ++ : прочитать учтённые показатели
+return показатели и выводы
+Verdicts -> DB ++ : получить прежние заключения
+return история заключений
+
+break данных для выводов недостаточно
+  Verdicts --> Underwriter : показать, какие данные нужно дополнить
+end
+alt есть непройденная проверка или вывод «блокирует»
+  Verdicts --> Underwriter : показать основание обязательного отказа
+else отсутствуют блокирующие основания
+  Verdicts --> Underwriter : показать пакет и варианты решения\n(положительное, с ограничениями или отказ)
+end
+deactivate Verdicts
+
+Underwriter -> Verdicts ++ : подтвердить результат, риск и срок\nи указать причину при отказе
+Verdicts -> Verdicts : проверить право, поля\nи допустимость результата
+break решение требует исправления
+  Verdicts --> Underwriter : показать ошибки для исправления
+end
+
+Verdicts -> Apps ++ : определить статус по результату
+return «отказ» или «завершена»
+Verdicts -> DB ++ : сверить актуальность пакета и записать\nзаключение и статус одной транзакцией
+note over Verdicts, Apps
+Положительное решение с ограничениями
+также даёт статус «завершена»
+При пересмотре прежнее
+заключение сохраняется
+end note
+return результат сохранения
+alt транзакция завершена
+  Verdicts -> Apps ++ : сделать заключение доступным\nпредставителю по его заявке
+  return доступ к результату открыт
+  Verdicts --> Underwriter : показать заключение и новый статус
+else пакет или статус изменился либо произошёл сбой
+  Verdicts --> Underwriter : сообщить об отклонении записи\nи предложить перечитать пакет
+end
+deactivate Verdicts
+@enduml

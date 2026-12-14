@@ -1,0 +1,64 @@
+@startuml
+!pragma layout elk
+hide footbox
+skinparam shadowing false
+skinparam dpi 250
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+skinparam sequenceLifeLineBorderColor #40566B
+
+actor "Сотрудник" as Employee
+box "Компоненты приложения" #F2F6FB
+  participant "Заявки" as Apps
+  participant "Учёт\nпоказателей" as Indicators
+  participant "Материалы\nпроверок" as Materials
+  participant "Одобрения\nи обеспечение" as Security
+end box
+database "База\nданных" as DB
+
+Employee -> Apps ++ : открыть заявку по номеру
+Apps -> DB ++ : прочитать статус, редакцию условий,\nпроверки и текущий пакет
+return карточка или отсутствие заявки
+break заявка отсутствует или недоступна
+  Apps --> Employee : указать причину отказа\nв доступе
+end
+return карточка и доступные действия
+
+Employee -> Apps ++ : отправить новые позиции
+Apps -> Apps : проверить полномочия\nи статус «на проверке»
+break добавление недоступно
+  Apps --> Employee : указать причину
+end
+
+loop для каждой добавляемой позиции
+  alt показатель — кредитный аналитик
+    Apps -> Indicators ++ : подготовить учёт показателя
+    Indicators -> DB ++ : найти отчёт и показатель
+    return найденные данные
+    Indicators -> Indicators : проверить источник\nи подготовить новые\nзаписи при необходимости
+    return данные и «Учтено» с весом,\nпорогом и выводом или ошибки
+  else документ или промежуточный результат — сотрудник
+    Apps -> Materials ++ : подготовить материал проверки
+    Materials -> Materials : проверить связь с проверкой\nи реквизиты файла либо\nтекст, дату и автора результата
+    return подготовленный материал или ошибки
+  else одобрение или обеспечение — клиентский менеджер
+    Apps -> Security ++ : подготовить одобрение или обеспечение
+    Security -> Security : проверить основание\nи реквизиты
+    return подготовленная позиция или ошибки
+  end
+end
+
+break найдены ошибки в позициях
+  Apps --> Employee : вернуть список ошибок
+end
+Apps -> DB ++ : повторно проверить статус и сохранить\nпозиции и связи одной транзакцией
+return результат сохранения
+alt транзакция завершена
+  Apps --> Employee : показать новые позиции\nи статус «на проверке»
+else ошибка записи или статус изменился
+  Apps --> Employee : сообщить об отклонении\nи предложить перечитать заявку
+end
+deactivate Apps
+@enduml

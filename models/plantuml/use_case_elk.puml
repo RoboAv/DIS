@@ -1,0 +1,96 @@
+@startuml
+!pragma layout elk
+top to bottom direction
+skinparam shadowing false
+skinparam dpi 140
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 12
+skinparam ranksep 18
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontSize 15
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontSize 16
+}
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontStyle bold
+  FontSize 16
+}
+
+skinparam arrow {
+  Color #000000
+  FontColor #000000
+  FontSize 13
+  FontName "Times New Roman"
+}
+
+actor "Клиент" as client
+actor "Сотрудник" as employee
+actor "Администратор" as admin
+actor "Внешние\nсистемы" as externals
+
+rectangle "Система валидации юридического лица" {
+  rectangle "Администрирование" {
+    usecase "Сопровождать\nсистему" as maintain
+    usecase "Читать отчёты" as reports
+  }
+
+  rectangle "Работа с заявкой" {
+    usecase "Подать\nсведения" as submit
+    usecase "Посмотреть\nрезультат" as view
+    usecase "Вести заявку" as manage
+  }
+
+  rectangle "Проверка" {
+    usecase "Вынести\nзаключение" as conclusion
+    usecase "Добавить документы\nи промежуточные\nрезультаты" as materials
+    usecase "Оформить одобрение\nи обеспечение" as deal
+    usecase "Начать\nпроверку" as start
+    usecase "Идентифицировать\nорганизацию и лиц" as identify
+    usecase "Провести\nобязательные проверки" as checks
+    usecase "Учесть показатели" as indicators
+    usecase "Запросить\nвнешние сведения" as external
+  }
+}
+
+client --> submit
+client --> view
+employee --> manage
+employee --> start
+employee --> materials
+employee --> deal
+employee --> conclusion
+externals --> external
+admin --> maintain
+admin --> reports
+
+submit ..> manage : <<extend>>
+view ..> manage : <<extend>>
+start ..> identify : <<include>>
+start ..> checks : <<include>>
+start ..> indicators : <<include>>
+start ..> external : <<include>>
+materials ..> start : <<extend>>
+deal ..> start : <<extend>>
+conclusion ..> start : <<include>>
+
+reports -[hidden]down-> submit
+manage -[hidden]down-> start
+
+@enduml

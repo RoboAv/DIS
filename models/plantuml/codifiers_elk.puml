@@ -1,0 +1,67 @@
+@startuml
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+skinparam nodesep 22
+skinparam ranksep 30
+
+entity "application_channel" as application_channel {
+  code : text <<PK>>
+  --
+  name : text
+}
+
+entity "assessment_purpose" as assessment_purpose {
+  code : text <<PK>>
+  --
+  name : text
+}
+
+entity "check_type" as check_type {
+  code : text <<PK>>
+  --
+  name : text
+}
+
+entity "currency" as currency {
+  code : text <<PK>>
+  --
+  name : text
+}
+
+entity "user_account" as Account {
+  id : bigint <<PK>>
+  --
+  login : text <<UK>>
+  password_hash : text
+  role : user_role
+  status : account_status
+}
+
+application_channel -[hidden]right- assessment_purpose
+assessment_purpose -[hidden]right- check_type
+check_type -[hidden]right- currency
+check_type -[hidden]down- Account
+
+legend bottom
+application.channel_code → application_channel.code
+application.purpose_code → assessment_purpose.code
+mandatory_check.type_code → check_type.code
+credit_terms.currency_code and financial_statement.currency_code → currency.code
+interim_result.author_id → user_account.id
+Closed code lists are enum types.
+Retention policy records a legal basis, a period and its start event for each category.
+client: persons, companies, participation, ownership and consent.
+indicator: financial statements and indicators.
+package: applications, checks and their materials, indicator assessments, approvals, collateral and conclusions.
+terms: credit terms revisions.
+endlegend
+@enduml

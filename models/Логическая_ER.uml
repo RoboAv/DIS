@@ -1,0 +1,167 @@
+@startuml
+
+set theme = light
+set direction = TB
+set rank_sep = 70
+set node_sep = 36
+set font_size = 13
+set font = Segoe UI
+set hide_empty = on
+set padding = 28
+set shadow = off
+set edge_style = ortho
+
+shape сущность extends class {
+  accent: #1565c0
+}
+
+shape связь extends class {
+  accent: #6a1b9a
+}
+
+shape контроль extends class {
+  accent: #b71c1c
+}
+
+сущность "Физическое лицо" as Person {
+  {static} PK ид
+}
+
+связь "Участие" as Part {
+  {static} PK ид
+  --
+  FK физлицо
+  FK юрлицо
+  FK вид связи
+}
+
+сущность "Юридическое лицо" as Company {
+  {static} PK ид
+  --
+  FK статус
+  ИНН
+  ОГРН
+}
+
+связь "Владение" as Hold {
+  {static} PK ид
+  --
+  FK владелец
+  FK объект
+}
+
+контроль "Согласие" as Consent {
+  {static} PK ид
+  --
+  FK физлицо
+  FK юрлицо
+  FK состояние
+}
+
+сущность "Обязательная проверка" as Check {
+  {static} PK ид
+  --
+  FK заявка
+  FK вид
+  FK результат
+  FK согласие
+  FK участие
+}
+
+сущность "Финансовая отчётность" as Report {
+  {static} PK ид
+  --
+  FK юрлицо
+  FK валюта
+}
+
+сущность "Показатель" as Fact {
+  {static} PK ид
+  --
+  FK отчёт
+}
+
+связь "Учтено" as Used {
+  {static} PK ид
+  --
+  FK показатель
+  FK заявка
+  FK вывод
+}
+
+сущность "Заявка" as Request {
+  {static} PK ид
+  --
+  FK юрлицо
+  FK условия
+  FK канал
+  FK валюта
+  FK статус
+  FK цель
+  номер
+}
+
+сущность "Кредитные условия" as Terms {
+  {static} PK ид
+  --
+  FK валюта
+}
+
+сущность "Корпоративное одобрение" as Approval {
+  {static} PK ид
+  --
+  FK заявка
+  FK вид сделки
+}
+
+сущность "Обеспечение" as Pledge {
+  {static} PK ид
+  --
+  FK заявка
+}
+
+сущность "Заключение" as Verdict {
+  {static} PK ид
+  --
+  FK заявка
+  FK результат
+  FK уровень риска
+}
+
+контроль "Правило хранения" as Rule {
+  {static} PK ид
+  --
+  FK категория
+}
+
+сущность "Учётная запись" as Account {
+  {static} PK ид
+  --
+  FK роль
+  FK состояние
+}
+
+Person ||--o{ Part : участвует
+Part }o--|| Company : в организации
+Company ||--o{ Hold : владеет
+Hold }o--|| Company : объект
+labelat Company Hold #1 0, -22
+labelat Hold Company #1 0, 18
+Person |o--o{ Consent : даёт лицо
+Company |o--o{ Consent : даёт организация
+Consent |o--o{ Check : допускает
+Part |o--o{ Check : по лицу
+Company ||--o{ Report : ведёт
+Report |o--o{ Fact : содержит
+Check }|--|| Request : по заявке
+Company ||--o{ Request : подаёт
+Fact ||--o{ Used : входит
+Used }o--|| Request : в заявке
+Request }o--|| Terms : на условиях
+Request ||--o{ Approval : одобрена
+Request ||--o{ Pledge : предлагает
+Request ||--o{ Verdict : рассматривается
+
+@enduml
+
+

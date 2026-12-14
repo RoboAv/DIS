@@ -1,0 +1,220 @@
+@startuml
+
+set theme = light
+set direction = TB
+set rank_sep = 64
+set node_sep = 28
+set font_size = 12
+set font = Segoe UI
+set hide_empty = on
+set padding = 24
+set shadow = off
+set edge_style = ortho
+
+shape сущность extends class {
+  accent: #1565c0
+}
+
+shape связь extends class {
+  accent: #6a1b9a
+}
+
+shape контроль extends class {
+  accent: #b71c1c
+}
+
+сущность "Физическое лицо" as Person {
+  {static} PK ид
+  --
+  фамилия
+  имя
+  отчество
+  серия паспорта
+  номер паспорта
+  дата рождения
+  гражданство
+  адрес
+}
+
+связь "Участие" as Part {
+  {static} PK ид
+  --
+  FK физлицо
+  FK юрлицо
+  доля
+  FK вид связи
+  основание
+}
+
+сущность "Юридическое лицо" as Company {
+  {static} PK ид
+  --
+  наименование
+  ОПФ
+  ИНН
+  ОГРН
+  ОКВЭД
+  FK статус
+  адрес
+  лицензия
+}
+
+связь "Владение" as Hold {
+  {static} PK ид
+  --
+  FK владелец
+  FK объект
+  доля
+  основание
+}
+
+контроль "Согласие" as Consent {
+  {static} PK ид
+  --
+  FK физлицо
+  FK юрлицо
+  цель обработки
+  основание
+  срок действия
+  FK состояние
+}
+
+сущность "Обязательная проверка" as Check {
+  {static} PK ид
+  --
+  FK заявка
+  FK вид
+  норма
+  FK результат
+  источник
+  дата
+  FK согласие
+  FK участие
+}
+
+сущность "Финансовая отчётность" as Report {
+  {static} PK ид
+  --
+  FK юрлицо
+  форма
+  период
+  FK валюта
+  дата составления
+}
+
+сущность "Показатель" as Fact {
+  {static} PK ид
+  --
+  FK отчёт
+  вид
+  период
+  значение
+  источник
+  дата
+}
+
+связь "Учтено" as Used {
+  {static} PK ид
+  --
+  FK показатель
+  FK заявка
+  вес
+  порог
+  FK вывод
+}
+
+сущность "Заявка" as Request {
+  {static} PK ид
+  --
+  номер
+  дата
+  FK канал
+  сумма
+  срок
+  FK валюта
+  FK статус
+  FK цель
+  FK юрлицо
+  FK условия
+}
+
+сущность "Кредитные условия" as Terms {
+  {static} PK ид
+  --
+  продукт
+  FK валюта
+  лимит суммы
+  лимит срока
+  требование обеспечения
+}
+
+сущность "Корпоративное одобрение" as Approval {
+  {static} PK ид
+  --
+  FK заявка
+  орган
+  дата решения
+  FK вид сделки
+  одобренная сумма
+}
+
+сущность "Обеспечение" as Pledge {
+  {static} PK ид
+  --
+  FK заявка
+  вид
+  предмет залога
+  оценка стоимости
+  обременение
+}
+
+сущность "Заключение" as Verdict {
+  {static} PK ид
+  --
+  FK заявка
+  FK результат
+  FK уровень риска
+  срок действия
+  причина отказа
+}
+
+контроль "Правило хранения" as Rule {
+  {static} PK ид
+  --
+  FK категория
+  основание
+  срок
+  событие начала
+}
+
+сущность "Учётная запись" as Account {
+  {static} PK ид
+  --
+  логин
+  хеш пароля
+  FK роль
+  FK состояние
+}
+
+Person ||--o{ Part : участвует
+Part }o--|| Company : в организации
+Company ||--o{ Hold : владеет
+Hold }o--|| Company : объект
+labelat Company Hold #1 0, -22
+labelat Hold Company #1 0, 18
+Person |o--o{ Consent : даёт лицо
+Company |o--o{ Consent : даёт организация
+Consent |o--o{ Check : допускает
+Part |o--o{ Check : по лицу
+Company ||--o{ Report : ведёт
+Report |o--o{ Fact : содержит
+Check }|--|| Request : по заявке
+Company ||--o{ Request : подаёт
+Fact ||--o{ Used : входит
+Used }o--|| Request : в заявке
+Request }o--|| Terms : на условиях
+Request ||--o{ Approval : одобрена
+Request ||--o{ Pledge : предлагает
+Request ||--o{ Verdict : рассматривается
+
+@enduml

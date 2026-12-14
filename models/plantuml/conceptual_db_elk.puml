@@ -1,0 +1,158 @@
+@startuml
+!pragma layout elk
+left to right direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+skinparam nodesep 22
+skinparam ranksep 30
+
+entity "Natural person" as Person {
+  id <<PK>>
+  --
+  full name
+  passport and date of birth
+  citizenship and address
+}
+
+entity "Legal entity" as Company {
+  id <<PK>>
+  --
+  name and legal form
+  TIN, OGRN, OKVED
+  status, address, licence
+}
+
+entity "Participation" as Part {
+  id <<PK>>
+  --
+  share, role and basis
+}
+
+entity "Ownership" as Hold {
+  id <<PK>>
+  --
+  share and basis
+}
+
+entity "Consent" as Consent {
+  id <<PK>>
+  --
+  processing purpose and basis
+  expiry date and status
+}
+
+entity "Application" as Request {
+  id <<PK>>
+  --
+  number, date and channel
+  amount and term
+  currency from credit terms
+  status and assessment purpose
+}
+
+entity "Credit terms" as Terms {
+  id <<PK>>
+  --
+  product and currency
+  amount and term limits
+  collateral requirement
+}
+
+entity "Mandatory check" as Check {
+  id <<PK>>
+  --
+  type and rule
+  result, source and date
+}
+
+entity "Check document" as Document {
+  id <<PK>>
+  --
+  file name, type and date
+}
+
+entity "Interim result" as Result {
+  id <<PK>>
+  --
+  text, date and author
+}
+
+entity "Financial statement" as Report {
+  id <<PK>>
+  --
+  form, period and currency
+  preparation date
+}
+
+entity "Indicator" as Fact {
+  id <<PK>>
+  --
+  type, period and value
+  source and date
+}
+
+entity "Indicator assessment" as Used {
+  id <<PK>>
+  --
+  weight, threshold and outcome
+}
+
+entity "Corporate approval" as Approval {
+  id <<PK>>
+  --
+  body and date of decision
+  deal type and approved amount
+}
+
+entity "Collateral" as Pledge {
+  id <<PK>>
+  --
+  type and pledged asset
+  valuation and encumbrance
+}
+
+entity "Conclusion" as Verdict {
+  id <<PK>>
+  --
+  result and risk level
+  validity and refusal reason
+}
+
+Person ||--o{ Part : person
+Company ||--o{ Part : company
+Company ||--o{ Hold : owner
+Company ||--o{ Hold : owned entity
+Person |o--o{ Consent : person
+Company |o--o{ Consent : company
+Consent |o--o{ Check : consent
+Part |o--o{ Check : participation
+Company ||--o{ Report : company
+Report |o--o{ Fact : statement
+Request ||--o{ Check : application
+Check ||--o{ Document : check
+Check ||--o{ Result : check
+Company ||--o{ Request : borrower
+Fact ||--o{ Used : indicator
+Request ||--o{ Used : application
+Terms ||--o{ Request : credit terms
+Request ||--o{ Approval : application
+Request ||--o{ Pledge : application
+Request ||--o{ Verdict : application
+
+legend bottom
+PK = primary key. Exactly one party grants each consent.
+An application must have at least one check after submission.
+Retention policy records a legal basis, a period and its start event for each category.
+client: persons, companies, participation, ownership and consent.
+indicator: financial statements and indicators.
+package: applications, checks and their materials, indicator assessments, approvals, collateral and conclusions.
+terms: credit terms revisions.
+endlegend
+@enduml

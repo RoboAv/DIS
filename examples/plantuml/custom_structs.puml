@@ -1,0 +1,26 @@
+@startuml
+!pragma layout elk
+title Свои структуры (шаблоны)
+allowmixing
+hide empty members
+
+!procedure $threeTier($name, $api, $logic, $database)
+  class "$name API" as $api <<service>> #E0F2EF
+  class "$name Logic" as $logic {
+    + обработать(команда)
+  }
+  database $database
+  $api --> $logic
+  $logic --> $database
+!endprocedure
+
+package "Заказы" {
+  $threeTier("Order", "OrderApi", "OrderLogic", "orders_db")
+}
+package "Склад" {
+  $threeTier("Stock", "StockApi", "StockLogic", "stock_db")
+}
+actor Клиент
+Клиент --> OrderApi
+OrderApi ..> StockApi : проверяет остатки
+@enduml

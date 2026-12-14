@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 14
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+actor "Андеррайтер" as Under
+participant "Заявка" as Req
+participant "Юридическое лицо" as Org
+participant "Обязательная проверка" as Chk
+participant "Учтено" as W
+participant "Кредитные условия" as Terms
+participant "Корпоративное одобрение" as Appr
+participant "Обеспечение" as Pledge
+participant "Заключение" as Verdict
+
+Under -> Req : прочитать заявку
+Req -> Org : прочитать организацию
+Req -> Chk : прочитать результаты
+Under -> Chk : проверить,\nчто все пройдены
+Req -> W : прочитать выводы
+Under -> W : проверить: нет\nвывода «блокирует»
+Req -> Terms : прочитать условия
+opt одобрение и обеспечение есть
+  Req -> Appr : прочитать одобрение
+  Req -> Pledge : прочитать обеспечение
+end
+alt проверки пройдены,\nнет вывода «блокирует»
+  Under -> Verdict : создать заключение\n(результат, риск, срок)
+  Verdict -> Req : статус «завершена»
+else отказ
+  Under -> Verdict : создать заключение\n(отказ, риск, срок, причина)
+  Verdict -> Req : статус «отказ»
+end
+@enduml
+
+
+
+

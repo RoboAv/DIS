@@ -1,0 +1,126 @@
+@startuml
+!pragma layout elk
+left to right direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+skinparam nodesep 22
+skinparam ranksep 30
+
+entity "Физическое лицо" as Person {
+  ФИО
+  паспорт и дата рождения
+  гражданство и адрес
+}
+
+entity "Юридическое лицо" as Company {
+  наименование и форма
+  ИНН, ОГРН, ОКВЭД
+  статус, адрес, лицензия
+}
+
+entity "Участие" as Part {
+  доля, вид связи, основание
+}
+
+entity "Владение" as Hold {
+  доля, основание
+}
+
+entity "Согласие" as Consent {
+  цель обработки, основание
+  срок действия, состояние
+}
+
+entity "Заявка" as Request {
+  номер, дата и канал
+  сумма, срок
+  валюта по кредитным условиям
+  статус и цель проверки
+}
+
+entity "Кредитные условия" as Terms {
+  продукт, валюта
+  лимит суммы и срока
+  требование обеспечения
+}
+
+entity "Обязательная проверка" as Check {
+  вид и норма
+  результат, источник, дата
+}
+
+entity "Документ проверки" as Document {
+  имя файла, вид, дата
+}
+
+entity "Промежуточный результат" as Result {
+  текст, дата, автор
+}
+
+entity "Финансовая отчётность" as Report {
+  форма, период, валюта
+  дата составления
+}
+
+entity "Показатель" as Fact {
+  вид, период и значение
+  источник, дата
+}
+
+entity "Учтено" as Used {
+  вес, порог, вывод
+}
+
+entity "Корпоративное одобрение" as Approval {
+  орган и дата решения
+  вид сделки, одобренная сумма
+}
+
+entity "Обеспечение" as Pledge {
+  вид и предмет залога
+  стоимость и обременение
+}
+
+entity "Заключение" as Verdict {
+  результат и уровень риска
+  срок действия, причина отказа
+}
+
+Person ||--o{ Part : участвует
+Company ||--o{ Part : в организации
+Company ||--o{ Hold : владелец
+Company ||--o{ Hold : объект
+Person |o--o{ Consent : даёт
+Company |o--o{ Consent : даёт
+Consent |o--o{ Check : допускает
+Part |o--o{ Check : по участию
+Company ||--o{ Report : ведёт
+Report |o--o{ Fact : содержит
+Request ||--o{ Check : проходит
+Check ||--o{ Document : содержит
+Check ||--o{ Result : содержит
+Company ||--o{ Request : подаёт
+Fact ||--o{ Used : учитывается
+Request ||--o{ Used : учитывает
+Terms ||--o{ Request : задают условия
+Request ||--o{ Approval : получает
+Request ||--o{ Pledge : предлагает
+Request ||--o{ Verdict : получает
+
+legend bottom
+У согласия ровно один давший: физическое или юридическое лицо.
+После отправки заявки нужна хотя бы одна обязательная проверка.
+<b>Правило хранения</b> задаёт основание, срок и событие начала отсчёта для каждой категории.
+<b>Клиент:</b> лица, организации, участия, владение и согласия.
+<b>Показатель:</b> финансовая отчётность и показатели.
+<b>Пакет:</b> заявки, проверки и их материалы, учтённые показатели, одобрения, обеспечение и заключения.
+<b>Условия:</b> редакции кредитных условий.
+endlegend
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+!pragma layout elk
+hide footbox
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+skinparam sequenceLifeLineBorderColor #40566B
+
+actor "Андеррайтер" as Underwriter
+participant "Заявка" as Application
+participant "Юридическое\nлицо" as Company
+participant "Обязательные\nпроверки" as Checks
+participant "Учтённые\nпоказатели" as Indicators
+participant "Кредитные\nусловия" as Terms
+participant "Одобрения" as Approvals
+participant "Обеспечение" as Collateral
+participant "Заключения" as Conclusions
+
+Underwriter -> Application ++ : прочитать заявку
+Application -> Company ++ : прочитать организацию
+return карточка
+Application -> Checks ++ : прочитать проверки и материалы
+return проверки, документы,\nпромежуточные результаты
+Application -> Indicators ++ : прочитать учтённые показатели
+return выводы
+Application -> Terms ++ : прочитать условия
+return условия
+opt у заявки есть одобрения
+  Application -> Approvals ++ : прочитать одобрения
+  return решения
+end
+opt у заявки есть обеспечение
+  Application -> Collateral ++ : прочитать обеспечение
+  return предметы залога
+end
+return пакет заявки
+
+alt есть непройденная обязательная проверка или блокирующий вывод
+  Underwriter -> Conclusions ++ : добавить отказ с причиной
+  return отказ
+else все обязательные проверки пройдены, блокирующих выводов нет
+  Underwriter -> Conclusions ++ : добавить заключение с риском и сроком
+  return положительное заключение
+end
+Underwriter -> Application ++ : установить статус «отказ» или «завершена» по результату
+return статус сохранён
+@enduml

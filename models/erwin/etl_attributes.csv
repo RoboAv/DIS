@@ -1,0 +1,125 @@
+﻿Таблица;Атрибут;Тип и точность;Ключ;Ссылка;NULL;По умолчанию;Неизвестное значение;Пример;Источник;Схема приёмника;Поле или выражение источника;Тип после приведения
+application;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;application.id в сценарии;bigint
+application;legal_entity_id;bigint;FK;legal_entity.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;legal_entity.id;bigint
+application;credit_terms_id;bigint;FK;credit_terms.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;credit_terms.id;bigint
+application;number;text;UQ;;нет;без DEFAULT;отклонение строки;ЗАЯВ-001;load_demo.sql;public;application.number в сценарии;text
+application;application_date;date;;;нет;без DEFAULT;отклонение строки;2026-02-02;load_demo.sql;public;application.application_date в сценарии;date
+application;channel_code;text;FK;application_channel.code;нет;без DEFAULT;отклонение строки;office;load_demo.sql;public;application_channel.code;text
+application;amount;numeric(18,2);;;нет;без DEFAULT;отклонение строки;100000.00;load_demo.sql;public;application.amount в сценарии;numeric(18,2)
+application;term_months;integer;;;нет;без DEFAULT;отклонение строки;18;load_demo.sql;public;application.term_months в сценарии;integer
+application;status;application_status;;;нет;без DEFAULT;отклонение строки;cancelled;load_demo.sql;public;application.status в сценарии;application_status
+application;purpose_code;text;FK;assessment_purpose.code;нет;без DEFAULT;отклонение строки;collateral_replacement;load_demo.sql;public;assessment_purpose.code;text
+application_channel;code;text;PK;;нет;без DEFAULT;отклонение строки;manager;reference_values.sql;public;application_channel.code в сценарии;text
+application_channel;name;text;;;нет;без DEFAULT;отклонение строки;интернет-банк;reference_values.sql;public;application_channel.name в сценарии;text
+assessment_purpose;code;text;PK;;нет;без DEFAULT;отклонение строки;collateral_replacement;reference_values.sql;public;assessment_purpose.code в сценарии;text
+assessment_purpose;name;text;;;нет;без DEFAULT;отклонение строки;замена обеспечения;reference_values.sql;public;assessment_purpose.name в сценарии;text
+check_document;id;bigint;PK;;нет;без DEFAULT;отклонение строки;101;load_demo.sql;public;check_document.id в сценарии;bigint
+check_document;mandatory_check_id;bigint;FK;mandatory_check.id;нет;без DEFAULT;отклонение строки;101;load_demo.sql;public;mandatory_check.id;bigint
+check_document;file_name;text;;;нет;без DEFAULT;отклонение строки;Проверка-101.pdf;load_demo.sql;public;check_document.file_name в сценарии;text
+check_document;storage_key;text;UQ;;нет;без DEFAULT;отклонение строки;demo/check/101.pdf;load_demo.sql;public;check_document.storage_key в сценарии;text
+check_document;document_type;text;;;нет;без DEFAULT;отклонение строки;Справка;load_demo.sql;public;check_document.document_type в сценарии;text
+check_document;document_date;date;;;нет;без DEFAULT;отклонение строки;2026-02-03;load_demo.sql;public;check_document.document_date в сценарии;date
+check_type;code;text;PK;;нет;без DEFAULT;отклонение строки;court_records;reference_values.sql;public;check_type.code в сценарии;text
+check_type;name;text;;;нет;без DEFAULT;отклонение строки;идентификация;reference_values.sql;public;check_type.name в сценарии;text
+collateral;id;bigint;PK;;нет;без DEFAULT;отклонение строки;10;load_demo.sql;public;collateral.id в сценарии;bigint
+collateral;application_id;bigint;FK;application.id;нет;без DEFAULT;отклонение строки;10;load_demo.sql;public;application.id;bigint
+collateral;kind;text;;;нет;без DEFAULT;отклонение строки;Залог;load_demo.sql;public;collateral.kind в сценарии;text
+collateral;pledged_asset;text;;;нет;без DEFAULT;отклонение строки;Учебный объект 10;load_demo.sql;public;collateral.pledged_asset в сценарии;text
+collateral;appraised_value;numeric(18,2);;;нет;без DEFAULT;отклонение строки;11250000.00;load_demo.sql;public;collateral.appraised_value в сценарии;numeric(18,2)
+collateral;encumbrance;text;NULL;;да;без DEFAULT;NULL;Учебная отметка;load_demo.sql;public;collateral.encumbrance в сценарии;text
+conclusion;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;conclusion.id в сценарии;bigint
+conclusion;application_id;bigint;FK;application.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;application.id;bigint
+conclusion;result;conclusion_result;;;нет;без DEFAULT;отклонение строки;approved;load_demo.sql;public;conclusion.result в сценарии;conclusion_result
+conclusion;risk_level;risk_level;;;нет;без DEFAULT;отклонение строки;critical;load_demo.sql;public;conclusion.risk_level в сценарии;risk_level
+conclusion;valid_until;date;;;нет;без DEFAULT;отклонение строки;2026-03-04;load_demo.sql;public;conclusion.valid_until в сценарии;date
+conclusion;refusal_reason;text;NULL;;да;без DEFAULT;NULL;Документы требуют уточнения;load_demo.sql;public;conclusion.refusal_reason в сценарии;text
+consent;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;consent.id в сценарии;bigint
+consent;person_id;bigint;FK / NULL;natural_person.id;да;без DEFAULT;NULL;1;load_demo.sql;public;natural_person.id;bigint
+consent;legal_entity_id;bigint;FK / NULL;legal_entity.id;да;без DEFAULT;NULL;1;load_demo.sql;public;legal_entity.id;bigint
+consent;processing_purpose;text;;;нет;без DEFAULT;отклонение строки;Валидация для кредита;load_demo.sql;public;consent.processing_purpose в сценарии;text
+consent;basis;text;;;нет;без DEFAULT;отклонение строки;Учебное согласие;load_demo.sql;public;consent.basis в сценарии;text
+consent;valid_until;date;;;нет;без DEFAULT;отклонение строки;2027-01-01;load_demo.sql;public;consent.valid_until в сценарии;date
+consent;status;consent_status;;;нет;без DEFAULT;отклонение строки;active;load_demo.sql;public;consent.status в сценарии;consent_status
+corporate_approval;id;bigint;PK;;нет;без DEFAULT;отклонение строки;10;load_demo.sql;public;corporate_approval.id в сценарии;bigint
+corporate_approval;application_id;bigint;FK;application.id;нет;без DEFAULT;отклонение строки;10;load_demo.sql;public;application.id;bigint
+corporate_approval;decision_body;text;;;нет;без DEFAULT;отклонение строки;Решение участников;load_demo.sql;public;corporate_approval.decision_body в сценарии;text
+corporate_approval;decision_on;date;;;нет;без DEFAULT;отклонение строки;2026-02-04;load_demo.sql;public;corporate_approval.decision_on в сценарии;date
+corporate_approval;deal_type;deal_type;;;нет;без DEFAULT;отклонение строки;major;load_demo.sql;public;corporate_approval.deal_type в сценарии;deal_type
+corporate_approval;approved_amount;numeric(18,2);;;нет;без DEFAULT;отклонение строки;4200000.00;load_demo.sql;public;corporate_approval.approved_amount в сценарии;numeric(18,2)
+credit_terms;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;credit_terms.id в сценарии;bigint
+credit_terms;product;text;;;нет;без DEFAULT;отклонение строки;Инвестиционный кредит;load_demo.sql;public;credit_terms.product в сценарии;text
+credit_terms;currency_code;text;FK;currency.code;нет;без DEFAULT;отклонение строки;RUB;load_demo.sql;public;currency.code;text
+credit_terms;amount_limit;numeric(18,2);;;нет;без DEFAULT;отклонение строки;10000000.00;load_demo.sql;public;credit_terms.amount_limit в сценарии;numeric(18,2)
+credit_terms;term_limit_months;integer;;;нет;без DEFAULT;отклонение строки;24;load_demo.sql;public;credit_terms.term_limit_months в сценарии;integer
+credit_terms;collateral_required;boolean;;;нет;без DEFAULT;отклонение строки;false;load_demo.sql;public;credit_terms.collateral_required в сценарии;boolean
+currency;code;text;PK;;нет;без DEFAULT;отклонение строки;EUR;reference_values.sql;public;currency.code в сценарии;text
+currency;name;text;;;нет;без DEFAULT;отклонение строки;доллар США;reference_values.sql;public;currency.name в сценарии;text
+financial_statement;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;financial_statement.id в сценарии;bigint
+financial_statement;legal_entity_id;bigint;FK;legal_entity.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;legal_entity.id;bigint
+financial_statement;form;text;;;нет;без DEFAULT;отклонение строки;Учебная бухгалтерская отчётность;load_demo.sql;public;financial_statement.form в сценарии;text
+financial_statement;period_start;date;;;нет;без DEFAULT;отклонение строки;2025-01-01;load_demo.sql;public;financial_statement.period_start в сценарии;date
+financial_statement;period_end;date;;;нет;без DEFAULT;отклонение строки;2025-12-31;load_demo.sql;public;financial_statement.period_end в сценарии;date
+financial_statement;currency_code;text;FK;currency.code;нет;без DEFAULT;отклонение строки;RUB;load_demo.sql;public;currency.code;text
+financial_statement;prepared_on;date;;;нет;без DEFAULT;отклонение строки;2026-01-15;load_demo.sql;public;financial_statement.prepared_on в сценарии;date
+indicator;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;indicator.id в сценарии;bigint
+indicator;financial_statement_id;bigint;FK / NULL;financial_statement.id;да;без DEFAULT;NULL;1;load_demo.sql;public;financial_statement.id;bigint
+indicator;kind;text;;;нет;без DEFAULT;отклонение строки;Выручка;load_demo.sql;public;indicator.kind в сценарии;text
+indicator;period_start;date;;;нет;без DEFAULT;отклонение строки;2025-01-01;load_demo.sql;public;indicator.period_start в сценарии;date
+indicator;period_end;date;;;нет;без DEFAULT;отклонение строки;2025-12-31;load_demo.sql;public;indicator.period_end в сценарии;date
+indicator;value;numeric(20,4);;;нет;без DEFAULT;отклонение строки;1.5000;load_demo.sql;public;indicator.value в сценарии;numeric(20,4)
+indicator;source;text;;;нет;без DEFAULT;отклонение строки;Учебная отчётность;load_demo.sql;public;indicator.source в сценарии;text
+indicator;recorded_on;date;;;нет;без DEFAULT;отклонение строки;2026-01-16;load_demo.sql;public;indicator.recorded_on в сценарии;date
+indicator_assessment;id;bigint;PK;;нет;без DEFAULT;отклонение строки;101;load_demo.sql;public;indicator_assessment.id в сценарии;bigint
+indicator_assessment;indicator_id;bigint;FK;indicator.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;indicator.id;bigint
+indicator_assessment;application_id;bigint;FK;application.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;application.id;bigint
+indicator_assessment;weight;numeric(7,4);;;нет;без DEFAULT;отклонение строки;0.4000;load_demo.sql;public;indicator_assessment.weight в сценарии;numeric(7,4)
+indicator_assessment;threshold;numeric(20,4);;;нет;без DEFAULT;отклонение строки;1.2000;load_demo.sql;public;indicator_assessment.threshold в сценарии;numeric(20,4)
+indicator_assessment;outcome;assessment_outcome;;;нет;без DEFAULT;отклонение строки;blocks;load_demo.sql;public;indicator_assessment.outcome в сценарии;assessment_outcome
+interim_result;id;bigint;PK;;нет;без DEFAULT;отклонение строки;11;load_demo.sql;public;interim_result.id в сценарии;bigint
+interim_result;mandatory_check_id;bigint;FK;mandatory_check.id;нет;без DEFAULT;отклонение строки;11;load_demo.sql;public;mandatory_check.id;bigint
+interim_result;author_id;bigint;FK;user_account.id;нет;без DEFAULT;отклонение строки;2;load_demo.sql;public;user_account.id;bigint
+interim_result;result_text;text;;;нет;без DEFAULT;отклонение строки;Проверены реквизиты в учебном наборе;load_demo.sql;public;interim_result.result_text в сценарии;text
+interim_result;recorded_on;date;;;нет;без DEFAULT;отклонение строки;2026-02-03;load_demo.sql;public;interim_result.recorded_on в сценарии;date
+legal_entity;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;legal_entity.id в сценарии;bigint
+legal_entity;name;text;;;нет;без DEFAULT;отклонение строки;Организация 01;load_demo.sql;public;legal_entity.name в сценарии;text
+legal_entity;legal_form;text;;;нет;без DEFAULT;отклонение строки;АО;load_demo.sql;public;legal_entity.legal_form в сценарии;text
+legal_entity;tin;character varying(10);UQ;;нет;без DEFAULT;отклонение строки;0000000001;load_demo.sql;public;legal_entity.tin в сценарии;character varying(10)
+legal_entity;ogrn;character varying(13);UQ;;нет;без DEFAULT;отклонение строки;0000000000001;load_demo.sql;public;legal_entity.ogrn в сценарии;character varying(13)
+legal_entity;okved_code;text;;;нет;без DEFAULT;отклонение строки;62.01;load_demo.sql;public;legal_entity.okved_code в сценарии;text
+legal_entity;status;legal_entity_status;;;нет;без DEFAULT;отклонение строки;active;load_demo.sql;public;legal_entity.status в сценарии;legal_entity_status
+legal_entity;address;text;;;нет;без DEFAULT;отклонение строки;Учебный адрес 1;load_demo.sql;public;legal_entity.address в сценарии;text
+legal_entity;licence;text;NULL;;да;без DEFAULT;NULL;ЛИЦ-ДЕМО-01;load_demo.sql;public;legal_entity.licence в сценарии;text
+mandatory_check;id;bigint;PK;;нет;без DEFAULT;отклонение строки;101;load_demo.sql;public;mandatory_check.id в сценарии;bigint
+mandatory_check;application_id;bigint;FK;application.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;application.id;bigint
+mandatory_check;consent_id;bigint;FK / NULL;consent.id;да;без DEFAULT;NULL;1;load_demo.sql;public;consent.id;bigint
+mandatory_check;participation_id;bigint;FK / NULL;participation.id;да;без DEFAULT;NULL;1;load_demo.sql;public;participation.id;bigint
+mandatory_check;type_code;text;FK;check_type.code;нет;без DEFAULT;отклонение строки;court_records;load_demo.sql;public;check_type.code;text
+mandatory_check;rule;text;;;нет;без DEFAULT;отклонение строки;Правило идентификация;load_demo.sql;public;mandatory_check.rule в сценарии;text
+mandatory_check;result;check_result;;;нет;без DEFAULT;отклонение строки;failed;load_demo.sql;public;mandatory_check.result в сценарии;check_result
+mandatory_check;source;text;;;нет;без DEFAULT;отклонение строки;Учебные документы;load_demo.sql;public;mandatory_check.source в сценарии;text
+mandatory_check;checked_on;date;;;нет;без DEFAULT;отклонение строки;2026-02-03;load_demo.sql;public;mandatory_check.checked_on в сценарии;date
+natural_person;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;natural_person.id в сценарии;bigint
+natural_person;last_name;text;;;нет;без DEFAULT;отклонение строки;Фамилия 1;load_demo.sql;public;natural_person.last_name в сценарии;text
+natural_person;first_name;text;;;нет;без DEFAULT;отклонение строки;Имя 1;load_demo.sql;public;natural_person.first_name в сценарии;text
+natural_person;patronymic;text;NULL;;да;без DEFAULT;NULL;Отчество 1;load_demo.sql;public;natural_person.patronymic в сценарии;text
+natural_person;passport_series;character varying(4);;;нет;без DEFAULT;отклонение строки;0000;load_demo.sql;public;natural_person.passport_series в сценарии;character varying(4)
+natural_person;passport_number;character varying(6);;;нет;без DEFAULT;отклонение строки;000001;load_demo.sql;public;natural_person.passport_number в сценарии;character varying(6)
+natural_person;birth_date;date;;;нет;без DEFAULT;отклонение строки;1984-08-06;load_demo.sql;public;natural_person.birth_date в сценарии;date
+natural_person;citizenship;text;;;нет;без DEFAULT;отклонение строки;РФ;load_demo.sql;public;natural_person.citizenship в сценарии;text
+natural_person;address;text;;;нет;без DEFAULT;отклонение строки;Учебный адрес 1;load_demo.sql;public;natural_person.address в сценарии;text
+ownership;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;ownership.id в сценарии;bigint
+ownership;owner_id;bigint;FK;legal_entity.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;legal_entity.id;bigint
+ownership;owned_entity_id;bigint;FK;legal_entity.id;нет;без DEFAULT;отклонение строки;2;load_demo.sql;public;legal_entity.id;bigint
+ownership;share;numeric(7,4);;;нет;без DEFAULT;отклонение строки;20.0000;load_demo.sql;public;ownership.share в сценарии;numeric(7,4)
+ownership;basis;text;;;нет;без DEFAULT;отклонение строки;Учебный реестр долей;load_demo.sql;public;ownership.basis в сценарии;text
+participation;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;participation.id в сценарии;bigint
+participation;person_id;bigint;FK;natural_person.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;natural_person.id;bigint
+participation;legal_entity_id;bigint;FK;legal_entity.id;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;legal_entity.id;bigint
+participation;role;participation_role;;;нет;без DEFAULT;отклонение строки;director;load_demo.sql;public;participation.role в сценарии;participation_role
+participation;ownership_share;numeric(7,4);NULL;;да;без DEFAULT;NULL;31.0000;load_demo.sql;public;participation.ownership_share в сценарии;numeric(7,4)
+participation;basis;text;;;нет;без DEFAULT;отклонение строки;Учебное решение участников;load_demo.sql;public;participation.basis в сценарии;text
+user_account;id;bigint;PK;;нет;без DEFAULT;отклонение строки;1;load_demo.sql;public;user_account.id в сценарии;bigint
+user_account;login;text;UQ;;нет;без DEFAULT;отклонение строки;demo-analyst;load_demo.sql;public;user_account.login в сценарии;text
+user_account;password_hash;text;;;нет;без DEFAULT;отклонение строки;!demo-disabled!;load_demo.sql;public;user_account.password_hash в сценарии;text
+user_account;role;user_role;;;нет;без DEFAULT;отклонение строки;credit_analyst;load_demo.sql;public;user_account.role в сценарии;user_role
+user_account;status;account_status;;;нет;без DEFAULT;отклонение строки;blocked;load_demo.sql;public;user_account.status в сценарии;account_status

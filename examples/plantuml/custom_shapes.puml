@@ -1,0 +1,32 @@
+@startuml
+!pragma layout elk
+title Виды объектов и их оформление
+hide empty members
+skinparam class {
+  BackgroundColor<<service>> #E3F2FD
+  BorderColor<<service>> #1565C0
+  BackgroundColor<<critical>> #FFF1F2
+  BorderColor<<critical>> #C62828
+}
+allowmixing
+class Каталог <<service>> {
+  Ручки
+  GET /items
+  GET /items/{id}
+  --
+  SLA
+  99.5%, p99 = 120 мс
+}
+class Оплата <<critical>> {
+  Ручки
+  POST /pay
+  --
+  SLA
+  99.99%, p99 = 40 мс
+}
+queue События <<topic>> #F3E5F5
+database Хранилище
+Каталог --> События : публикует
+Оплата --> События : публикует
+События --> Хранилище : пишет
+@enduml

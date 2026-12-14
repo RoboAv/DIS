@@ -19,6 +19,55 @@ python main.py examples\classes.uml -o big.png -s 2  # PNG в двойном р�
 
 PNG files don't add to git.
 
+## Диаграммы отчёта
+
+Исходники отчёта в PlantUML находятся в `models/plantuml/`, а версии
+примеров UML Studio для PlantUML — в `examples/plantuml/`. Чтобы обновить
+рисунки для LaTeX, запустите из корня проекта PlantUML с поддержкой ELK.
+
+```powershell
+$plantumlJar = 'C:\path\to\plantuml.jar'
+$figureDirectory = (Resolve-Path 'docs/figures').Path
+java '-DPLANTUML_LIMIT_SIZE=10000' -jar $plantumlJar -charset UTF-8 -o $figureDirectory -tpng 'models/plantuml/*.puml'
+```
+
+Затем соберите `docs/doklad.tex` через XeLaTeX из каталога `docs`.
+
+Для переноса логической модели в erwin Data Modeler используйте
+`models/erwin/logical_schema.sql` в мастере **Reverse Engineer → Script File**.
+Выберите диалект PostgreSQL для чтения файла, создайте модель **Logical/Physical**
+и переключите представление на **Logical → Attribute**. Начальные значения
+справочников находятся в `models/erwin/reference_values.sql`.
+
+## Учебная база для раздела 6
+
+Команды выполняются из корня проекта на отдельном экземпляре PostgreSQL 18.
+Укажите адрес и порт экземпляра через `PGHOST` и `PGPORT`. Сценарий загрузки
+заполняет пустую схему синтетическими данными. Для подключения с паролем задайте
+его владельцу базы интерактивно через `psql` (`\password validation_owner`).
+
+```powershell
+psql -X -U postgres -d postgres -f models/erwin/create_database.sql
+psql -X -U validation_owner -d validation_credit -f models/erwin/install_physical_schema.sql
+psql -X -U validation_owner -d validation_credit -f models/erwin/load_demo.sql
+psql -X -U validation_owner -d validation_credit -v ON_ERROR_STOP=1 -f models/erwin/validation_queries.sql
+```
+
+`models/erwin/physical_schema.sql` содержит выгрузку DDL для представления
+**Physical** в erwin. Рядом находятся ведомости ETL и размеров в CSV. Для
+повторного формирования ведомостей, схем и иллюстраций нужны Python 3.12+,
+Matplotlib, Pillow, `psql` и `pg_dump` одной установки PostgreSQL.
+
+```powershell
+$env:PGUSER = 'validation_owner'
+$env:PGDATABASE = 'validation_credit'
+python models/erwin/build_evidence.py --font 'C:/Windows/Fonts/consola.ttf'
+```
+
+После этого соберите PNG из файлов `models/plantuml/validation_*.puml`
+командой PlantUML, приведённой выше, и дважды запустите XeLaTeX для
+`docs/doklad.tex` из каталога `docs`.
+
 ## Что умеет окно
 
 | | |

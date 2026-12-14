@@ -1,0 +1,104 @@
+@startuml
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+skinparam nodesep 22
+skinparam ranksep 30
+
+skinparam classBackgroundColor<<reference>> #EDF2F6
+
+entity "legal_entity" as Company <<reference>>
+
+entity "application" as Request {
+  id : bigint <<PK>>
+  --
+  legal_entity_id : bigint <<FK>>
+  credit_terms_id : bigint <<FK>>
+  number : text <<UK>>
+  application_date : date
+  channel_code : text <<FK>>
+  amount : numeric
+  term_months : integer
+  status : application_status
+  purpose_code : text <<FK>>
+}
+
+entity "credit_terms" as Terms {
+  id : bigint <<PK>>
+  --
+  product : text
+  currency_code : text <<FK>>
+  amount_limit : numeric
+  term_limit_months : integer
+  collateral_required : boolean
+}
+
+entity "indicator" as Fact <<reference>>
+
+entity "indicator_assessment" as Used {
+  id : bigint <<PK>>
+  --
+  indicator_id : bigint <<FK>>
+  application_id : bigint <<FK>>
+  weight : numeric
+  threshold : numeric
+  outcome : assessment_outcome
+}
+
+entity "corporate_approval" as Approval {
+  id : bigint <<PK>>
+  --
+  application_id : bigint <<FK>>
+  decision_body : text
+  decision_on : date
+  deal_type : deal_type
+  approved_amount : numeric
+}
+
+entity "collateral" as Pledge {
+  id : bigint <<PK>>
+  --
+  application_id : bigint <<FK>>
+  kind : text
+  pledged_asset : text
+  appraised_value : numeric
+  encumbrance : text ?
+}
+
+entity "conclusion" as Verdict {
+  id : bigint <<PK>>
+  --
+  application_id : bigint <<FK>>
+  result : conclusion_result
+  risk_level : risk_level
+  valid_until : date
+  refusal_reason : text ?
+}
+
+Company ||--o{ Request
+Fact ||--o{ Used
+Request ||--o{ Used
+Terms ||--o{ Request
+Request ||--o{ Approval
+Request ||--o{ Pledge
+Request ||--o{ Verdict
+
+legend bottom
+PK = primary key; FK = foreign key; UK = unique key; ? = nullable.
+Reference boxes show tables defined in the other views.
+The application's amount uses the currency of its credit terms.
+Retention policy records a legal basis, a period and its start event for each category.
+client: persons, companies, participation, ownership and consent.
+indicator: financial statements and indicators.
+package: applications, checks and their materials, indicator assessments, approvals, collateral and conclusions.
+terms: credit terms revisions.
+endlegend
+@enduml

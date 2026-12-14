@@ -1,3 +1,4 @@
+' Диаграмма раздела 2 собирается из docs/figures/use_case_validaciya.puml
 @startuml
 
 title Варианты использования валидации юридического лица
@@ -182,3 +183,4 @@ entry start_checking request_external #1 113, 0
 issue_conclusion -[include]-> start_checking
 
 @enduml
+

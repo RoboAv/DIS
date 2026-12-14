@@ -1,0 +1,268 @@
+@startuml validation_physical_parties
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 15
+skinparam dpi 192
+skinparam shadowing false
+skinparam classBackgroundColor #F1F6FA
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+entity "natural_person" as natural_person {
+  id : bigint [PK]
+  last_name : text
+  first_name : text
+  patronymic : text [NULL]
+  passport_series : character varying(4)
+  passport_number : character varying(6)
+  birth_date : date
+  citizenship : text
+  address : text
+}
+entity "legal_entity" as legal_entity {
+  id : bigint [PK]
+  name : text
+  legal_form : text
+  tin : character varying(10) [UQ]
+  ogrn : character varying(13) [UQ]
+  okved_code : text
+  status : legal_entity_status
+  address : text
+  licence : text [NULL]
+}
+entity "participation" as participation {
+  id : bigint [PK]
+  person_id : bigint [FK]
+  legal_entity_id : bigint [FK]
+  role : participation_role
+  ownership_share : numeric(7,4) [NULL]
+  basis : text
+}
+entity "ownership" as ownership {
+  id : bigint [PK]
+  owner_id : bigint [FK]
+  owned_entity_id : bigint [FK]
+  share : numeric(7,4)
+  basis : text
+}
+entity "consent" as consent {
+  id : bigint [PK]
+  person_id : bigint [FK / NULL]
+  legal_entity_id : bigint [FK / NULL]
+  processing_purpose : text
+  basis : text
+  valid_until : date
+  status : consent_status
+}
+legal_entity "0..1" -- "0..*" consent : legal_entity_id
+natural_person "0..1" -- "0..*" consent : person_id
+legal_entity "1" -- "0..*" ownership : owned_entity_id
+legal_entity "1" -- "0..*" ownership : owner_id
+legal_entity "1" -- "0..*" participation : legal_entity_id
+natural_person "1" -- "0..*" participation : person_id
+@enduml
+
+@startuml validation_physical_applications
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 15
+skinparam dpi 192
+skinparam shadowing false
+skinparam classBackgroundColor #F1F6FA
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+entity "application" as application {
+  id : bigint [PK]
+  legal_entity_id : bigint [FK]
+  credit_terms_id : bigint [FK]
+  number : text [UQ]
+  application_date : date
+  channel_code : text [FK]
+  amount : numeric(18,2)
+  term_months : integer
+  status : application_status
+  purpose_code : text [FK]
+}
+entity "credit_terms" as credit_terms {
+  id : bigint [PK]
+  product : text
+  currency_code : text [FK]
+  amount_limit : numeric(18,2)
+  term_limit_months : integer
+  collateral_required : boolean
+}
+entity "application_channel" as application_channel {
+  code : text [PK]
+  name : text
+}
+entity "assessment_purpose" as assessment_purpose {
+  code : text [PK]
+  name : text
+}
+entity "currency" as currency {
+  code : text [PK]
+  name : text
+}
+entity "corporate_approval" as corporate_approval {
+  id : bigint [PK]
+  application_id : bigint [FK]
+  decision_body : text
+  decision_on : date
+  deal_type : deal_type
+  approved_amount : numeric(18,2)
+}
+entity "collateral" as collateral {
+  id : bigint [PK]
+  application_id : bigint [FK]
+  kind : text
+  pledged_asset : text
+  appraised_value : numeric(18,2)
+  encumbrance : text [NULL]
+}
+entity "legal_entity" as legal_entity #E3E9EE {
+  id : bigint [PK]
+}
+application_channel "1" -- "0..*" application : channel_code
+credit_terms "1" -- "0..*" application : credit_terms_id
+legal_entity "1" -- "0..*" application : legal_entity_id
+assessment_purpose "1" -- "0..*" application : purpose_code
+application "1" -- "0..*" collateral : application_id
+application "1" -- "0..*" corporate_approval : application_id
+currency "1" -- "0..*" credit_terms : currency_code
+@enduml
+
+@startuml validation_physical_checks
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 15
+skinparam dpi 192
+skinparam shadowing false
+skinparam classBackgroundColor #F1F6FA
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+entity "mandatory_check" as mandatory_check {
+  id : bigint [PK]
+  application_id : bigint [FK]
+  consent_id : bigint [FK / NULL]
+  participation_id : bigint [FK / NULL]
+  type_code : text [FK]
+  rule : text
+  result : check_result
+  source : text
+  checked_on : date
+}
+entity "conclusion" as conclusion {
+  id : bigint [PK]
+  application_id : bigint [FK]
+  result : conclusion_result
+  risk_level : risk_level
+  valid_until : date
+  refusal_reason : text [NULL]
+}
+entity "check_document" as check_document {
+  id : bigint [PK]
+  mandatory_check_id : bigint [FK]
+  file_name : text
+  storage_key : text [UQ]
+  document_type : text
+  document_date : date
+}
+entity "interim_result" as interim_result {
+  id : bigint [PK]
+  mandatory_check_id : bigint [FK]
+  author_id : bigint [FK]
+  result_text : text
+  recorded_on : date
+}
+entity "check_type" as check_type {
+  code : text [PK]
+  name : text
+}
+entity "user_account" as user_account {
+  id : bigint [PK]
+  login : text [UQ]
+  password_hash : text
+  role : user_role
+  status : account_status
+}
+entity "application" as application #E3E9EE {
+  id : bigint [PK]
+}
+entity "consent" as consent #E3E9EE {
+  id : bigint [PK]
+}
+entity "participation" as participation #E3E9EE {
+  id : bigint [PK]
+}
+mandatory_check "1" -- "0..*" check_document : mandatory_check_id
+application "1" -- "0..*" conclusion : application_id
+user_account "1" -- "0..*" interim_result : author_id
+mandatory_check "1" -- "0..*" interim_result : mandatory_check_id
+application "1" -- "0..*" mandatory_check : application_id
+consent "0..1" -- "0..*" mandatory_check : consent_id
+participation "0..1" -- "0..*" mandatory_check : participation_id
+check_type "1" -- "0..*" mandatory_check : type_code
+@enduml
+
+@startuml validation_physical_indicators
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 15
+skinparam dpi 192
+skinparam shadowing false
+skinparam classBackgroundColor #F1F6FA
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+entity "financial_statement" as financial_statement {
+  id : bigint [PK]
+  legal_entity_id : bigint [FK]
+  form : text
+  period_start : date
+  period_end : date
+  currency_code : text [FK]
+  prepared_on : date
+}
+entity "indicator" as indicator {
+  id : bigint [PK]
+  financial_statement_id : bigint [FK / NULL]
+  kind : text
+  period_start : date
+  period_end : date
+  value : numeric(20,4)
+  source : text
+  recorded_on : date
+}
+entity "indicator_assessment" as indicator_assessment {
+  id : bigint [PK]
+  indicator_id : bigint [FK]
+  application_id : bigint [FK]
+  weight : numeric(7,4)
+  threshold : numeric(20,4)
+  outcome : assessment_outcome
+}
+entity "application" as application #E3E9EE {
+  id : bigint [PK]
+}
+entity "currency" as currency #E3E9EE {
+  code : text [PK]
+}
+entity "legal_entity" as legal_entity #E3E9EE {
+  id : bigint [PK]
+}
+currency "1" -- "0..*" financial_statement : currency_code
+legal_entity "1" -- "0..*" financial_statement : legal_entity_id
+financial_statement "0..1" -- "0..*" indicator : financial_statement_id
+application "1" -- "0..*" indicator_assessment : application_id
+indicator "1" -- "0..*" indicator_assessment : indicator_id
+@enduml

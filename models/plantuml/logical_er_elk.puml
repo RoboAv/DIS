@@ -1,0 +1,262 @@
+@startuml
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam dpi 288
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+skinparam nodesep 17
+skinparam ranksep 23
+
+entity "natural_person" as Person {
+  id
+  --
+  last_name
+  first_name
+  patronymic ?
+  passport_series
+  passport_number
+  birth_date
+  citizenship
+  address
+}
+
+entity "legal_entity" as Company {
+  id
+  --
+  name
+  legal_form
+  tin (AK1)
+  ogrn (AK2)
+  okved_code
+  status
+  address
+  licence ?
+}
+
+entity "participation" as Part {
+  id
+  --
+  person_id (FK)
+  legal_entity_id (FK)
+  role
+  ownership_share ?
+  basis
+}
+
+entity "ownership" as Hold {
+  id
+  --
+  owner_id (FK)
+  owned_entity_id (FK)
+  share
+  basis
+}
+
+entity "consent" as Consent {
+  id
+  --
+  person_id (FK) ?
+  legal_entity_id (FK) ?
+  processing_purpose
+  basis
+  valid_until
+  status
+}
+
+entity "financial_statement" as Report {
+  id
+  --
+  legal_entity_id (FK)
+  form
+  period_start
+  period_end
+  currency_code (FK)
+  prepared_on
+}
+
+entity "indicator" as Fact {
+  id
+  --
+  financial_statement_id (FK) ?
+  kind
+  period_start
+  period_end
+  value
+  source
+  recorded_on
+}
+
+entity "application" as Request {
+  id
+  --
+  legal_entity_id (FK)
+  credit_terms_id (FK)
+  number (AK1)
+  application_date
+  channel_code (FK)
+  amount
+  term_months
+  status
+  purpose_code (FK)
+}
+
+entity "credit_terms" as Terms {
+  id
+  --
+  product
+  currency_code (FK)
+  amount_limit
+  term_limit_months
+  collateral_required
+}
+
+entity "indicator_assessment" as Used {
+  id
+  --
+  indicator_id (FK)
+  application_id (FK)
+  weight
+  threshold
+  outcome
+}
+
+entity "corporate_approval" as Approval {
+  id
+  --
+  application_id (FK)
+  decision_body
+  decision_on
+  deal_type
+  approved_amount
+}
+
+entity "collateral" as Pledge {
+  id
+  --
+  application_id (FK)
+  kind
+  pledged_asset
+  appraised_value
+  encumbrance ?
+}
+
+entity "conclusion" as Verdict {
+  id
+  --
+  application_id (FK)
+  result
+  risk_level
+  valid_until
+  refusal_reason ?
+}
+
+entity "mandatory_check" as Check {
+  id
+  --
+  application_id (FK)
+  consent_id (FK) ?
+  participation_id (FK) ?
+  type_code (FK)
+  rule
+  result
+  source
+  checked_on
+}
+
+entity "check_document" as Document {
+  id
+  --
+  mandatory_check_id (FK)
+  file_name
+  storage_key
+  document_type
+  document_date
+}
+
+entity "interim_result" as Result {
+  id
+  --
+  mandatory_check_id (FK)
+  author_id (FK)
+  result_text
+  recorded_on
+}
+
+entity "application_channel" as application_channel {
+  code
+  --
+  name
+}
+
+entity "assessment_purpose" as assessment_purpose {
+  code
+  --
+  name
+}
+
+entity "check_type" as check_type {
+  code
+  --
+  name
+}
+
+entity "currency" as currency {
+  code
+  --
+  name
+}
+
+entity "user_account" as Account {
+  id
+  --
+  login (AK1)
+  password_hash
+  role
+  status
+}
+
+Person ||--o{ Part
+Company ||--o{ Part
+Company ||--o{ Hold : owner
+Company ||--o{ Hold : owned entity
+Person |o--o{ Consent
+Company |o--o{ Consent
+Company ||--o{ Report
+currency ||--o{ Report
+Report |o--o{ Fact
+Company ||--o{ Request
+Terms ||--o{ Request
+application_channel ||--o{ Request
+assessment_purpose ||--o{ Request
+currency ||--o{ Terms
+Fact ||--o{ Used
+Request ||--o{ Used
+Request ||--o{ Approval
+Request ||--o{ Pledge
+Request ||--o{ Verdict
+Request ||--o{ Check
+Consent |o--o{ Check
+Part |o--o{ Check
+check_type ||--o{ Check
+Check ||--o{ Document
+Check ||--o{ Result
+Account ||--o{ Result
+
+legend bottom
+IE cardinalities. Primary key above the line. FK = foreign key, AK = alternate key, ? = optional.
+Solid lines show relationships. Foreign keys are outside the primary keys.
+A consent has exactly one grantor. An application requires at least one check after submission.
+The application's amount uses the currency of its credit terms.
+Retention policy records a legal basis, a period and its start event for each category.
+client: persons, companies, participation, ownership and consent.
+indicator: financial statements and indicators.
+package: applications, checks and their materials, indicator assessments, approvals, collateral and conclusions.
+terms: credit terms revisions.
+endlegend
+@enduml

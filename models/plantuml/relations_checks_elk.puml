@@ -1,0 +1,75 @@
+@startuml
+!pragma layout elk
+top to bottom direction
+hide circle
+hide empty members
+skinparam shadowing false
+skinparam dpi 200
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #40566B
+skinparam ArrowColor #40566B
+skinparam nodesep 22
+skinparam ranksep 30
+
+skinparam classBackgroundColor<<reference>> #EDF2F6
+
+entity "application" as Request <<reference>>
+
+entity "participation" as Part <<reference>>
+
+entity "consent" as Consent <<reference>>
+
+entity "mandatory_check" as Check {
+  id : bigint <<PK>>
+  --
+  application_id : bigint <<FK>>
+  consent_id : bigint ? <<FK>>
+  participation_id : bigint ? <<FK>>
+  type_code : text <<FK>>
+  rule : text
+  result : check_result
+  source : text
+  checked_on : date
+}
+
+entity "check_document" as Document {
+  id : bigint <<PK>>
+  --
+  mandatory_check_id : bigint <<FK>>
+  file_name : text
+  storage_key : text
+  document_type : text
+  document_date : date
+}
+
+entity "interim_result" as Result {
+  id : bigint <<PK>>
+  --
+  mandatory_check_id : bigint <<FK>>
+  author_id : bigint <<FK>>
+  result_text : text
+  recorded_on : date
+}
+
+entity "user_account" as Account <<reference>>
+
+Consent |o--o{ Check
+Part |o--o{ Check
+Request ||--o{ Check
+Check ||--o{ Document
+Check ||--o{ Result
+Account ||--o{ Result
+
+legend bottom
+PK = primary key; FK = foreign key; ? = nullable.
+Reference boxes show tables defined in the other views.
+An application must have at least one mandatory check after submission.
+Retention policy records a legal basis, a period and its start event for each category.
+client: persons, companies, participation, ownership and consent.
+indicator: financial statements and indicators.
+package: applications, checks and their materials, indicator assessments, approvals, collateral and conclusions.
+terms: credit terms revisions.
+endlegend
+@enduml
