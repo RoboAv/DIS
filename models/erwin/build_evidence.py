@@ -63,6 +63,30 @@ SAMPLE_FIELDS = {
     'user_account': 'id, login, role, status',
 }
 
+TABLE_DESCRIPTIONS = {
+    'application_channel': 'Каналы подачи заявок',
+    'legal_entity': 'Карточки юридических лиц',
+    'assessment_purpose': 'Цели проверки',
+    'check_type': 'Виды обязательных проверок',
+    'natural_person': 'Карточки физических лиц',
+    'currency': 'Справочник валют',
+    'user_account': 'Учётные записи пользователей',
+    'ownership': 'Доли владения организаций',
+    'consent': 'Согласия на обработку сведений',
+    'participation': 'Участие физических лиц в организациях',
+    'credit_terms': 'Редакции условий кредитования',
+    'financial_statement': 'Финансовая отчётность организаций',
+    'application': 'Заявки на кредитование',
+    'indicator': 'Финансовые и внешние показатели',
+    'collateral': 'Предметы обеспечения и их оценка',
+    'conclusion': 'Заключения по заявкам',
+    'corporate_approval': 'Корпоративные решения по сделкам',
+    'mandatory_check': 'Обязательные проверки заявок',
+    'indicator_assessment': 'Оценки показателей по заявкам',
+    'check_document': 'Метаданные документов проверки',
+    'interim_result': 'Промежуточные результаты проверок',
+}
+
 
 class Database:
     def __init__(self, psql):
@@ -256,7 +280,9 @@ def physical_ddl(dump, foreign, tables):
     for table in order.static_order():
         name = 'public.' + table
         keys = [k.replace(' FOREIGN KEY ', '\n        FOREIGN KEY ') for k in constraints[name]]
-        ddl.append(',\n    '.join([definitions[name], *keys]) + '\n);')
+        definition = ',\n    '.join([definitions[name], *keys]) + '\n);'
+        description = TABLE_DESCRIPTIONS.get(table)
+        ddl.append(f'-- {description}\n{definition}' if description else definition)
     return '\n\n'.join([*ddl, *indexes])
 
 

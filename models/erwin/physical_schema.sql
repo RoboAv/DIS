@@ -22,12 +22,14 @@ CREATE TYPE public.risk_level AS ENUM ( 'low', 'medium', 'high', 'critical');
 
 CREATE TYPE public.user_role AS ENUM ( 'legal_entity_representative', 'client_manager', 'credit_analyst', 'underwriter', 'financial_monitoring_specialist', 'retention_admin', 'manager', 'system_admin');
 
+-- Каналы подачи заявок
 CREATE TABLE public.application_channel (
     code text CONSTRAINT application_channel_code_not_null1 NOT NULL,
     name text NOT NULL,
     CONSTRAINT application_channel_pkey PRIMARY KEY (code)
 );
 
+-- Карточки юридических лиц
 CREATE TABLE public.legal_entity (
     id bigint NOT NULL,
     name text NOT NULL,
@@ -44,18 +46,21 @@ CREATE TABLE public.legal_entity (
     CONSTRAINT legal_entity_tin_key UNIQUE (tin)
 );
 
+-- Цели проверки
 CREATE TABLE public.assessment_purpose (
     code text NOT NULL,
     name text NOT NULL,
     CONSTRAINT assessment_purpose_pkey PRIMARY KEY (code)
 );
 
+-- Виды обязательных проверок
 CREATE TABLE public.check_type (
     code text NOT NULL,
     name text NOT NULL,
     CONSTRAINT check_type_pkey PRIMARY KEY (code)
 );
 
+-- Карточки физических лиц
 CREATE TABLE public.natural_person (
     id bigint NOT NULL,
     last_name text NOT NULL,
@@ -70,6 +75,7 @@ CREATE TABLE public.natural_person (
     CONSTRAINT natural_person_pkey PRIMARY KEY (id)
 );
 
+-- Справочник валют
 CREATE TABLE public.currency (
     code text NOT NULL,
     name text NOT NULL,
@@ -77,6 +83,7 @@ CREATE TABLE public.currency (
     CONSTRAINT currency_pkey PRIMARY KEY (code)
 );
 
+-- Учётные записи пользователей
 CREATE TABLE public.user_account (
     id bigint NOT NULL,
     login text NOT NULL,
@@ -87,6 +94,7 @@ CREATE TABLE public.user_account (
     CONSTRAINT user_account_pkey PRIMARY KEY (id)
 );
 
+-- Доли владения организаций
 CREATE TABLE public.ownership (
     id bigint NOT NULL,
     owner_id bigint NOT NULL,
@@ -102,6 +110,7 @@ CREATE TABLE public.ownership (
         FOREIGN KEY (owner_id) REFERENCES public.legal_entity(id)
 );
 
+-- Согласия на обработку сведений
 CREATE TABLE public.consent (
     id bigint NOT NULL,
     person_id bigint,
@@ -118,6 +127,7 @@ CREATE TABLE public.consent (
         FOREIGN KEY (person_id) REFERENCES public.natural_person(id)
 );
 
+-- Участие физических лиц в организациях
 CREATE TABLE public.participation (
     id bigint NOT NULL,
     person_id bigint NOT NULL,
@@ -133,6 +143,7 @@ CREATE TABLE public.participation (
         FOREIGN KEY (person_id) REFERENCES public.natural_person(id)
 );
 
+-- Редакции условий кредитования
 CREATE TABLE public.credit_terms (
     id bigint NOT NULL,
     product text NOT NULL,
@@ -146,6 +157,7 @@ CREATE TABLE public.credit_terms (
         FOREIGN KEY (currency_code) REFERENCES public.currency(code)
 );
 
+-- Финансовая отчётность организаций
 CREATE TABLE public.financial_statement (
     id bigint NOT NULL,
     legal_entity_id bigint NOT NULL,
@@ -162,6 +174,7 @@ CREATE TABLE public.financial_statement (
         FOREIGN KEY (legal_entity_id) REFERENCES public.legal_entity(id)
 );
 
+-- Заявки на кредитование
 CREATE TABLE public.application (
     id bigint NOT NULL,
     legal_entity_id bigint NOT NULL,
@@ -186,6 +199,7 @@ CREATE TABLE public.application (
         FOREIGN KEY (purpose_code) REFERENCES public.assessment_purpose(code)
 );
 
+-- Финансовые и внешние показатели
 CREATE TABLE public.indicator (
     id bigint NOT NULL,
     financial_statement_id bigint,
@@ -201,6 +215,7 @@ CREATE TABLE public.indicator (
         FOREIGN KEY (financial_statement_id) REFERENCES public.financial_statement(id)
 );
 
+-- Предметы обеспечения и их оценка
 CREATE TABLE public.collateral (
     id bigint NOT NULL,
     application_id bigint NOT NULL,
@@ -214,6 +229,7 @@ CREATE TABLE public.collateral (
         FOREIGN KEY (application_id) REFERENCES public.application(id)
 );
 
+-- Заключения по заявкам
 CREATE TABLE public.conclusion (
     id bigint NOT NULL,
     application_id bigint NOT NULL,
@@ -227,6 +243,7 @@ CREATE TABLE public.conclusion (
         FOREIGN KEY (application_id) REFERENCES public.application(id)
 );
 
+-- Корпоративные решения по сделкам
 CREATE TABLE public.corporate_approval (
     id bigint NOT NULL,
     application_id bigint NOT NULL,
@@ -240,6 +257,7 @@ CREATE TABLE public.corporate_approval (
         FOREIGN KEY (application_id) REFERENCES public.application(id)
 );
 
+-- Обязательные проверки заявок
 CREATE TABLE public.mandatory_check (
     id bigint NOT NULL,
     application_id bigint NOT NULL,
@@ -261,6 +279,7 @@ CREATE TABLE public.mandatory_check (
         FOREIGN KEY (type_code) REFERENCES public.check_type(code)
 );
 
+-- Оценки показателей по заявкам
 CREATE TABLE public.indicator_assessment (
     id bigint NOT NULL,
     indicator_id bigint NOT NULL,
@@ -276,6 +295,7 @@ CREATE TABLE public.indicator_assessment (
         FOREIGN KEY (indicator_id) REFERENCES public.indicator(id)
 );
 
+-- Метаданные документов проверки
 CREATE TABLE public.check_document (
     id bigint NOT NULL,
     mandatory_check_id bigint NOT NULL,
@@ -289,6 +309,7 @@ CREATE TABLE public.check_document (
         FOREIGN KEY (mandatory_check_id) REFERENCES public.mandatory_check(id)
 );
 
+-- Промежуточные результаты проверок
 CREATE TABLE public.interim_result (
     id bigint NOT NULL,
     mandatory_check_id bigint NOT NULL,

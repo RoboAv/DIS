@@ -131,7 +131,7 @@ mid получен умножением числа организаций на �
 \newcommand{\storedcode}[1]{\texttt{\detokenize{#1}}}
 \begin{table}[H]
 \centering
-\caption{Кодификаторы статусов и результатов}
+\caption{Кодификаторы участия и результатов проверки}
 \label{tab:codifiers}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -140,17 +140,11 @@ mid получен умножением числа организаций на �
 \hline
 \textbf{Кодификатор} & \textbf{Хранимые коды и подписи} \\
 \hline
-Статус юридического лица\newline\storedcode{legal_entity_status} & \storedcode{active} (действующее), \storedcode{reorganizing} (в реорганизации), \storedcode{liquidating} (в ликвидации), \storedcode{terminated} (прекращено) \\
-\hline
 Вид связи участия\newline\storedcode{participation_role} & \storedcode{founder} (учредитель), \storedcode{director} (руководитель), \storedcode{beneficiary} (бенефициар), \storedcode{representative} (представитель) \\
-\hline
-Состояние согласия\newline\storedcode{consent_status} & \storedcode{active} (действует), \storedcode{revoked} (отозвано), \storedcode{expired} (истекло) \\
 \hline
 Результат обязательной проверки\newline\storedcode{check_result} & \storedcode{passed} (пройдена), \storedcode{failed} (не пройдена) \\
 \hline
 Вывод учтённого показателя\newline\storedcode{assessment_outcome} & \storedcode{strengthens} (усиливает), \storedcode{weakens} (ослабляет), \storedcode{blocks} (блокирует) \\
-\hline
-Статус заявки\newline\storedcode{application_status} & \storedcode{draft} (черновик), \storedcode{under_review} (на проверке), \storedcode{completed} (завершена), \storedcode{refused} (отказ), \storedcode{cancelled} (отменена), \storedcode{expired} (истекла) \\
 \hline
 \end{tabular}
 \end{table}
@@ -175,8 +169,6 @@ mid получен умножением числа организаций на �
 \hline
 Роль\newline\storedcode{user_role} & \storedcode{legal_entity_representative} (представитель юридического лица), \storedcode{client_manager} (клиентский менеджер), \storedcode{credit_analyst} (кредитный аналитик), \storedcode{underwriter} (андеррайтер), \storedcode{financial_monitoring_specialist} (специалист финансового мониторинга), \storedcode{retention_admin} (администратор правил хранения), \storedcode{manager} (руководитель), \storedcode{system_admin} (администратор системы) \\
 \hline
-Состояние учётной записи\newline\storedcode{account_status} & \storedcode{active} (действует), \storedcode{blocked} (заблокирована) \\
-\hline
 \end{tabular}
 \end{table}
 \begin{table}[H]
@@ -197,6 +189,14 @@ mid получен умножением числа организаций на �
 Вид обязательной проверки\newline\storedcode{check_type} & \storedcode{identification} (идентификация), \storedcode{law_115_fz} (проверка требований 115-ФЗ), \storedcode{credit_history} (проверка кредитной истории), \storedcode{court_records} (проверка судебных сведений), \storedcode{tax_records} (проверка налоговых сведений), \storedcode{licence} (проверка лицензии) \\
 \hline
 Валюта\newline\storedcode{currency} & \storedcode{RUB} (российский рубль), \storedcode{USD} (доллар США), \storedcode{EUR} (евро) \\
+\hline
+Статус юридического лица\newline\storedcode{legal_entity_status} & \storedcode{active} (действующее), \storedcode{reorganizing} (в реорганизации), \storedcode{liquidating} (в ликвидации), \storedcode{terminated} (прекращено) \\
+\hline
+Статус заявки\newline\storedcode{application_status} & \storedcode{draft} (черновик), \storedcode{under_review} (на проверке), \storedcode{completed} (завершена), \storedcode{refused} (отказ), \storedcode{cancelled} (отменена), \storedcode{expired} (истекла) \\
+\hline
+Состояние согласия\newline\storedcode{consent_status} & \storedcode{active} (действует), \storedcode{revoked} (отозвано), \storedcode{expired} (истекло) \\
+\hline
+Состояние учётной записи\newline\storedcode{account_status} & \storedcode{active} (действует), \storedcode{blocked} (заблокирована) \\
 \hline
 \end{tabular}
 \end{table}
