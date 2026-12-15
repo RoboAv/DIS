@@ -81,7 +81,7 @@ interim_result;author_id;bigint;8;8;22500;60000;180000;480000
 interim_result;result_text;text;69;69;22500;60000;1552500;4140000
 interim_result;recorded_on;date;4;4;22500;60000;90000;240000
 legal_entity;id;bigint;8;8;15000;40000;120000;320000
-legal_entity;name;text;26;26;15000;40000;390000;1040000
+legal_entity;name;text;18;26;15000;40000;270000;1040000
 legal_entity;legal_form;text;5;7;15000;40000;75000;280000
 legal_entity;tin;character varying(10);11;11;15000;40000;165000;440000
 legal_entity;ogrn;character varying(13);14;14;15000;40000;210000;560000
@@ -99,9 +99,9 @@ mandatory_check;result;check_result;4;4;225000;600000;900000;2400000
 mandatory_check;source;text;32;34;225000;600000;7200000;20400000
 mandatory_check;checked_on;date;4;4;225000;600000;900000;2400000
 natural_person;id;bigint;8;8;25000;70000;200000;560000
-natural_person;last_name;text;17;18;25000;70000;425000;1260000
-natural_person;first_name;text;9;10;25000;70000;225000;700000
-natural_person;patronymic;text;0;20;25000;70000;0;1400000
+natural_person;last_name;text;11;19;25000;70000;275000;1330000
+natural_person;first_name;text;9;13;25000;70000;225000;910000
+natural_person;patronymic;text;0;17;25000;70000;0;1190000
 natural_person;passport_series;character varying(4);5;5;25000;70000;125000;350000
 natural_person;passport_number;character varying(6);7;7;25000;70000;175000;490000
 natural_person;birth_date;date;4;4;25000;70000;100000;280000

@@ -6,14 +6,19 @@ BEGIN;
 \ir reference_values.sql
 
 INSERT INTO legal_entity
-SELECT i, 'Организация ' || lpad(i::text, 2, '0'),
+SELECT i, (ARRAY['Вектор Демо','Север Демо','Спектр Демо','Ритм Демо','Маяк Демо',
+                 'Контур Демо','Каскад Демо','Исток Демо','Горизонт Демо'])[i],
        CASE WHEN i % 3 = 0 THEN 'АО' ELSE 'ООО' END,
        lpad(i::text, 10, '0'), lpad(i::text, 13, '0'), '62.01', 'active',
        'Учебный адрес ' || i, CASE WHEN i = 1 THEN 'ЛИЦ-ДЕМО-01' END
 FROM generate_series(1, 9) AS g(i);
 
 INSERT INTO natural_person
-SELECT i, 'Фамилия ' || i, 'Имя ' || i, CASE WHEN i % 3 <> 0 THEN 'Отчество ' || i END,
+SELECT i, (ARRAY['Иванов','Соколова','Титов','Орлова','Крылов','Денисова',
+                 'Морозов','Фомина','Павлов','Смирнова','Котов','Кузнецова'])[i],
+       (ARRAY['Павел','Анна','Пётр','Юлия','Илья','Ирина',
+               'Роман','Елена','Антон','Мария','Сергей','Вера'])[i],
+       CASE WHEN i % 3 <> 0 THEN CASE WHEN i % 2 = 1 THEN 'Олегович' ELSE 'Олеговна' END END,
        '0000', lpad(i::text, 6, '0'), DATE '1984-01-01' + 218 * i, 'РФ', 'Учебный адрес ' || i
 FROM generate_series(1, 12) AS g(i);
 
@@ -23,9 +28,9 @@ INSERT INTO user_account VALUES
     (3, 'demo-underwriter', '!demo-disabled!', 'underwriter', 'blocked');
 
 INSERT INTO participation
-SELECT i, i, 1 + (i - 1) % 8,
+SELECT i, i, 1 + (i - 1) % 9,
        CASE WHEN i % 2 = 1 THEN 'founder' ELSE 'director' END::participation_role,
-       CASE WHEN i % 2 = 1 THEN (30 + i)::numeric END, 'Учебное решение участников'
+       CASE WHEN i % 2 = 1 THEN (25 + i)::numeric END, 'Учебное решение участников'
 FROM generate_series(1, 12) AS g(i);
 
 INSERT INTO ownership VALUES
@@ -79,20 +84,31 @@ WITH samples(id, dt, terms, channel, amount, purpose) AS (VALUES
     (15, DATE '2026-05-09', 2, 'office',      9000000, 'collateral_replacement'),
     (16, DATE '2026-05-12', 3, 'online_bank', 4400000, 'limit_increase'),
     (17, DATE '2026-05-18', 1, 'office',      3100000, 'extension'),
-    (18, DATE '2026-05-24', 3, 'online_bank', 5800000, 'initial_review')
+    (18, DATE '2026-05-24', 3, 'online_bank', 5800000, 'initial_review'),
+    (19, DATE '2026-01-19', 1, 'manager',     900000, 'initial_review'),
+    (20, DATE '2026-01-21', 3, 'online_bank', 3900000, 'extension'),
+    (21, DATE '2026-01-22', 4, 'manager',      95000, 'limit_increase'),
+    (22, DATE '2026-01-28', 2, 'office',      8700000, 'initial_review'),
+    (23, DATE '2026-02-18', 1, 'manager',    1850000, 'extension'),
+    (24, DATE '2026-03-17', 3, 'online_bank', 5500000, 'initial_review'),
+    (25, DATE '2026-04-22', 2, 'manager',    6200000, 'collateral_replacement'),
+    (26, DATE '2026-05-05', 1, 'online_bank', 1200000, 'initial_review'),
+    (27, DATE '2026-05-13', 4, 'office',       75000, 'extension')
 )
 INSERT INTO application
 SELECT id, 1 + (id - 1) % 9, terms, 'ЗАЯВ-' || lpad(id::text, 3, '0'), dt, channel, amount,
        CASE WHEN terms = 2 THEN 36 ELSE 18 END,
-       CASE WHEN id IN (3, 6, 9, 10, 13) THEN 'refused'
-            WHEN id <= 13 THEN 'completed' WHEN id IN (14, 15) THEN 'under_review'
+       CASE WHEN id IN (3, 6, 9, 10, 13, 24) THEN 'refused'
+            WHEN id = 19 THEN 'expired'
+            WHEN id <= 13 OR id >= 20 THEN 'completed' WHEN id IN (14, 15) THEN 'under_review'
             WHEN id = 17 THEN 'cancelled' ELSE 'draft' END::application_status,
        purpose
 FROM samples;
 
 INSERT INTO mandatory_check
 SELECT a.id * 10 + k, a.id, c.id, CASE WHEN k = 1 THEN p.id END, t.code, 'Правило ' || t.name,
-       CASE WHEN a.id IN (3, 6, 9, 13) AND k = 1 THEN 'failed' ELSE 'passed' END::check_result,
+       CASE WHEN a.id IN (3, 6, 9, 13) AND k = 1 THEN 'failed'
+            WHEN a.id = 24 AND k = 5 THEN 'failed' ELSE 'passed' END::check_result,
        CASE WHEN k = 1 THEN 'Учебные документы' ELSE 'Учебный источник' END,
        a.application_date + k
 FROM application AS a
@@ -100,38 +116,41 @@ CROSS JOIN LATERAL generate_series(1, 2 + (a.id % 5)::integer) AS n(k)
 JOIN check_type AS t ON t.code = (ARRAY['identification','law_115_fz','credit_history','court_records','tax_records','licence'])[k]
 LEFT JOIN participation AS p ON p.id = a.legal_entity_id AND p.legal_entity_id = a.legal_entity_id
 JOIN consent AS c ON c.id = CASE WHEN k = 1 AND p.id IS NOT NULL THEN 100 + p.person_id ELSE a.legal_entity_id END
-WHERE a.id <= 15;
+WHERE a.status NOT IN ('draft', 'cancelled');
 
 INSERT INTO indicator_assessment
 SELECT a.id * 10 + k, a.legal_entity_id + (k - 1) * 9, a.id,
-       CASE WHEN k = 1 THEN 0.6 ELSE 0.4 END, CASE WHEN k = 1 THEN 500000 ELSE 1.2 END,
+       CASE WHEN k = 1 THEN 0.6 ELSE 0.4 END,
+       CASE WHEN k = 1 THEN 500000 WHEN a.id = 10 THEN 1.6
+            WHEN a.id % 3 = 0 THEN 2.0 ELSE 1.2 END,
        CASE WHEN a.id = 10 AND k = 2 THEN 'blocks'
-            WHEN a.id % 3 = 0 THEN 'weakens' ELSE 'strengthens' END::assessment_outcome
+            WHEN a.id % 3 = 0 AND k = 2 THEN 'weakens' ELSE 'strengthens' END::assessment_outcome
 FROM application AS a CROSS JOIN generate_series(1, 2) AS n(k)
-WHERE a.id <= 15;
+WHERE a.status NOT IN ('draft', 'cancelled');
 
 INSERT INTO corporate_approval
 SELECT id, id, 'Решение участников', application_date + 1, 'major', amount
-FROM application WHERE id IN (2, 6, 10, 15);
+FROM application WHERE credit_terms_id = 2;
 
 INSERT INTO collateral
 SELECT id, id, 'Залог', 'Учебный объект ' || id, amount * 1.25,
        CASE WHEN id = 6 THEN 'Учебная отметка' END
-FROM application WHERE credit_terms_id = 2 AND id <= 15;
+FROM application WHERE credit_terms_id = 2;
 
 INSERT INTO conclusion
 SELECT id, id,
        CASE WHEN status = 'refused' THEN 'refused'
-            WHEN id IN (2, 4, 8) THEN 'approved_with_conditions' ELSE 'approved' END::conclusion_result,
-       CASE WHEN id IN (3, 9, 10) THEN 'high' WHEN id IN (6, 13) THEN 'critical'
-            WHEN id IN (2, 4, 8) THEN 'medium' ELSE 'low' END::risk_level,
+            WHEN id IN (2, 4, 8, 21, 25) THEN 'approved_with_conditions' ELSE 'approved' END::conclusion_result,
+       CASE WHEN id IN (3, 9, 10, 24) THEN 'high' WHEN id IN (6, 13) THEN 'critical'
+            WHEN id IN (2, 4, 8, 21, 25) THEN 'medium' ELSE 'low' END::risk_level,
        application_date + 30,
        CASE WHEN id IN (3, 6, 9) THEN 'Не пройдена идентификация'
             WHEN id = 10 THEN 'Показатель ниже порога'
-            WHEN id = 13 THEN 'Документы требуют уточнения' END
-FROM application WHERE status IN ('completed','refused');
+            WHEN id = 13 THEN 'Документы требуют уточнения'
+            WHEN id = 24 THEN 'Налоговая задолженность' END
+FROM application WHERE status IN ('completed','refused','expired');
 
-INSERT INTO conclusion VALUES (20, 4, 'approved', 'low', DATE '2026-03-20', NULL);
+INSERT INTO conclusion VALUES (40, 4, 'approved', 'low', DATE '2026-03-20', NULL);
 
 INSERT INTO check_document
 SELECT id, id, 'Проверка-' || id || '.pdf', 'demo/check/' || id || '.pdf', 'Справка', checked_on

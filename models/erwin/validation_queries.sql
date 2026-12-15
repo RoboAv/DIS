@@ -62,19 +62,20 @@ SELECT a.id AS application_id, e.name, e.tin, t.id AS terms_id,
 FROM application AS a
 JOIN legal_entity AS e ON e.id = a.legal_entity_id
 JOIN credit_terms AS t ON t.id = a.credit_terms_id
-WHERE a.id = 1;
+WHERE a.id = 10;
 
 -- [04b] Обязательные проверки заявки
 SELECT id, type_code, rule, source, checked_on, result
-FROM mandatory_check WHERE application_id = 1 ORDER BY id;
+FROM mandatory_check WHERE application_id = 10 ORDER BY id;
 
 -- [04c] Учтённые показатели заявки
-SELECT id, indicator_id, weight, threshold, outcome
-FROM indicator_assessment WHERE application_id = 1 ORDER BY id;
+SELECT ia.id, ia.indicator_id, i.kind, i.value, ia.weight, ia.threshold, ia.outcome
+FROM indicator_assessment AS ia JOIN indicator AS i ON i.id = ia.indicator_id
+WHERE ia.application_id = 10 ORDER BY ia.id;
 
 -- [04d] Заключения по заявке
 SELECT id, valid_until, refusal_reason, result, risk_level
-FROM conclusion WHERE application_id = 1 ORDER BY id;
+FROM conclusion WHERE application_id = 10 ORDER BY id;
 
 -- [05] Число заключений по результатам
 SELECT c.result, count(*) AS conclusions

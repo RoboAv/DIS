@@ -8,6 +8,7 @@ import re
 import subprocess
 import textwrap
 from collections import defaultdict
+from graphlib import TopologicalSorter
 from pathlib import Path
 
 import matplotlib
@@ -104,6 +105,9 @@ def result_image(name, blocks, font_path):
     advance = font.getlength('0')
     prepared = []
     for title, table in blocks:
+        if len(table) == 2 and len('  '.join(table[0])) > 90:
+            # A wide, single-row card reads better as a list of attributes.
+            table = [['Атрибут', 'Значение'], *zip(*table, strict=True)]
         columns = list(zip(*table, strict=True))
         widths = [min(30, max(map(len, col))) for col in columns]
         lines = []
@@ -151,15 +155,21 @@ def query_results(db, font):
                        *[[day, *map(str, amounts)] for day, amounts in zip(weekdays, values, strict=True)]])]
         result_image(f'validation_query_{number:02}', blocks, font)
     latex = []
+    titles = {1: 'Организация и её участники', 3: 'Цепочка владения и косвенные доли',
+              4: 'Проверка решения по заявке ЗАЯВ-010'}
     for number, queries in code:
-        latex.append(f'\\noindent\\textbf{{Запрос {number}. {results[number][0][0]}.}}\\par\n')
+        if number in (3, 4, 5, 7, 9):
+            latex.append(r'\clearpage')
+        title = titles.get(number, results[number][0][0])
+        latex.append(f'\\noindent\\textbf{{Запрос {number}. {title}.}}\\par\\nopagebreak\n')
         for query in queries:
-            latex.append('\\begin{lstlisting}[language=SQL]\n' + query + '\n\\end{lstlisting}\n')
+            latex.append('\\begin{lstlisting}[language=SQL,basicstyle=\\ttfamily\\footnotesize]\n'
+                         + query + '\n\\end{lstlisting}\n')
         width = r'0.76\linewidth' if number in {5, 8, 10} else r'\linewidth'
         latex.append('\\begin{figure}[H]\n\\centering\n'
                      f'\\includegraphics[width={width},height=0.43\\textheight,keepaspectratio]'
                      f'{{validation_query_{number:02}.png}}\n'
-                     f'\\caption{{Результат выполнения SQL-запроса {number}}}\n'
+                     f'\\caption{{{title}}}\n'
                      f'\\label{{fig:validation-query-{number}}}\n\\end{{figure}}\n')
     write_text(DOCS / 'razdely' / 'validation_query_results.tex', '\n'.join(latex))
     plot_reports(results, weekdays, months, values)
@@ -189,13 +199,17 @@ def plot_reports(results, weekdays, months, values):
     for axis, currency, unit, divisor in zip(axes, ['RUB', 'USD'], ['млн ₽', 'тыс. $'], [1e6, 1e3], strict=True):
         selected = [(name, float(amount) / divisor) for name, code, amount in amounts if code == currency]
         bars = axis.barh([name for name, _ in selected], [value for _, value in selected], color='#39749E')
-        axis.bar_label(bars, fmt='%.2f', padding=4)
+        axis.bar_label(bars, labels=[f'{v:g}'.replace('.', ',') for _, v in selected], padding=4)
         axis.set_xlim(0, max(value for _, value in selected) * 1.27)
         axis.set_xlabel(unit)
         axis.invert_yaxis()
     save(figure, 6)
 
     figure, axis = plt.subplots(figsize=(7.5, 3.9), layout='constrained')
+    # Do not present the months after the last demo application as observed months.
+    last = max(i for i, col in enumerate(zip(*values), 1) if any(col))
+    months = months[:last]
+    values = [row[:last] for row in values]
     highest = max(map(max, values))
     matrix = axis.imshow(values, cmap='Blues', vmin=0, vmax=highest, aspect='auto')
     axis.set_xticks(range(len(months)), months)
@@ -213,11 +227,37 @@ def plot_reports(results, weekdays, months, values):
         rows = results[number][0][1][1:]
         counts = [float(row[2]) for row in rows]
         bars = axis.barh([row[1].capitalize() for row in rows], counts, color='#39749E')
-        axis.bar_label(bars, fmt='%.0f' if number == 8 else '%.2f', padding=5)
+        axis.bar_label(bars, labels=[row[2].replace('.', ',') for row in rows], padding=5)
         axis.set_xlim(0, max(counts) * 1.2)
         axis.set_xlabel(xlabel)
         axis.invert_yaxis()
         save(figure, number)
+
+
+def physical_ddl(dump, foreign, tables):
+    """Move pg_dump's named keys inside CREATE TABLE in parent-first order."""
+    entries = re.findall(r'(?ms)^(?:CREATE (?:TYPE|TABLE|INDEX) |ALTER TABLE ONLY ).*?;[ \t]*$', dump)
+    definitions, constraints = {}, defaultdict(list)
+    types, indexes = [], []
+    for entry in entries:
+        if entry.startswith('CREATE TYPE'):
+            types.append(entry.replace('\n    ', ' ').replace('\n);', ');'))
+        elif entry.startswith('CREATE INDEX'):
+            indexes.append(entry)
+        elif entry.startswith('CREATE TABLE'):
+            definitions[entry.split()[2]] = entry.removesuffix('\n);')
+        else:
+            target, key = entry.split('\n    ADD ')
+            constraints[target.split()[-1]].append(key.removesuffix(';'))
+    order = TopologicalSorter()
+    for table in tables:
+        order.add(table, *(parent for child, _, parent, _, _ in foreign if child == table))
+    ddl = [*types]
+    for table in order.static_order():
+        name = 'public.' + table
+        keys = [k.replace(' FOREIGN KEY ', '\n        FOREIGN KEY ') for k in constraints[name]]
+        ddl.append(',\n    '.join([definitions[name], *keys]) + '\n);')
+    return '\n\n'.join([*ddl, *indexes])
 
 
 def schema_and_samples(db, font):
@@ -312,11 +352,9 @@ skinparam ArrowColor #40566B''')
             blocks.append((f'{table}  |  строк: {counts[table]}', sample))
         result_image(f'validation_sample_{group}', blocks, font)
 
-    ddl = re.findall(r'(?ms)^(?:CREATE (?:TYPE|TABLE|INDEX) |ALTER TABLE ONLY ).*?;[ \t]*$', db.dump())
-    if len([item for item in ddl if item.startswith('CREATE TABLE')]) != len(by_table):
-        raise ValueError('The DDL export omitted a table')
-    write_text(HERE / 'physical_schema.sql', '-- Физическая схема PostgreSQL, экспорт из учебной базы.\n\n'
-               + '\n\n'.join(ddl) + '\n')
+    ddl = physical_ddl(db.dump(), foreign, by_table)
+    write_text(HERE / 'physical_schema.sql', '-- PostgreSQL physical schema exported from validation_credit.\n\n'
+               + ddl + '\n')
     return columns, counts
 
 
@@ -401,9 +439,10 @@ def sizes(db, columns, counts):
     lines = [f'{table.replace("_", "\\_")} & {counts[table]} & {VOLUMES[table][0]:,} & {VOLUMES[table][1]:,}'
              f' & {projected[table][0] / 1024:.0f} & {projected[table][1] / 2**20:.2f}'
              f' & {projected[table][2] / 2**20:.2f} \\\\' for table in counts]
-    lines += [r'\hline', rf'\textbf{{Всего}} & & & & {sample_total / 1024:.0f}'
+    lines += [r'\hline', rf'\textbf{{Всего}} & {sum(counts.values())} & & & {sample_total / 1024:.0f}'
               f' & {mid_total / 2**20:.2f} & {max_total / 2**20:.2f} \\\\']
-    write_text(DOCS / 'razdely' / 'validation_sizes.tex', '\n'.join(lines) + '\n')
+    write_text(DOCS / 'razdely' / 'validation_sizes.tex',
+               '\n'.join(lines).replace(',', r'\,').replace('.', ',') + '\n')
     macros = {
         'SampleBytes': size, 'MidBytes': mid_total + overhead, 'MaxBytes': max_total + overhead,
         'OverheadBytes': overhead, 'SampleMiB': f'{size / 2**20:.2f}',
@@ -411,7 +450,8 @@ def sizes(db, columns, counts):
         'PgVersion': db.rows('SHOW server_version')[0][0].split()[0], 'PageBytes': block_size,
     }
     write_text(DOCS / 'razdely' / 'validation_metrics.tex', '\n'.join(
-        f'\\newcommand{{\\validation{key}}}{{{value}}}' for key, value in macros.items()) + '\n')
+        f'\\newcommand{{\\validation{key}}}{{{str(value).replace(".", ",") if key.endswith("MiB") else value}}}'
+        for key, value in macros.items()) + '\n')
 
 
 def main():

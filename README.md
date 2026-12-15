@@ -41,32 +41,78 @@ java '-DPLANTUML_LIMIT_SIZE=10000' -jar $plantumlJar -charset UTF-8 -o $figureDi
 
 ## Учебная база для раздела 6
 
-Команды выполняются из корня проекта на отдельном экземпляре PostgreSQL 18.
-Укажите адрес и порт экземпляра через `PGHOST` и `PGPORT`. Сценарий загрузки
-заполняет пустую схему синтетическими данными. Для подключения с паролем задайте
-его владельцу базы интерактивно через `psql` (`\password validation_owner`).
+Для отчёта создана база `validation_credit` на PostgreSQL 18.3. Она содержит
+21 таблицу и 351 строку синтетических данных. Все команды выполняются из
+корня проекта. Для локального запуска нужны Windows, PostgreSQL 18 в
+`C:\Program Files\PostgreSQL\18` и Python 3.12 или новее.
+
+### Подключение к готовой базе
 
 ```powershell
-psql -X -U postgres -d postgres -f models/erwin/create_database.sql
-psql -X -U validation_owner -d validation_credit -f models/erwin/install_physical_schema.sql
-psql -X -U validation_owner -d validation_credit -f models/erwin/load_demo.sql
-psql -X -U validation_owner -d validation_credit -v ON_ERROR_STOP=1 -f models/erwin/validation_queries.sql
+python models/erwin/demo.py psql
 ```
 
-`models/erwin/physical_schema.sql` содержит выгрузку DDL для представления
-**Physical** в erwin. Рядом находятся ведомости ETL и размеров в CSV. Для
-повторного формирования ведомостей, схем и иллюстраций нужны Python 3.12+,
-Matplotlib, Pillow, `psql` и `pg_dump` одной установки PostgreSQL.
+Команда запускает локальный экземпляр, если он остановлен, и открывает
+`psql` под ролью `validation_owner`. Введите `\dt` для просмотра таблиц,
+`SELECT * FROM application ORDER BY id;` для просмотра заявок и `\q` для выхода.
+
+Для подключения через pgAdmin укажите адрес `127.0.0.1`, порт `55432`,
+базу `validation_credit` и пользователя `validation_owner`. Случайный пароль
+владельца находится в конце первой строки файла
+`%LOCALAPPDATA%\DIS\validation_credit\pgpass.conf`. Файл содержит также
+пароль администратора этого экземпляра. Не включайте его в отчёт или архив.
 
 ```powershell
-$env:PGUSER = 'validation_owner'
-$env:PGDATABASE = 'validation_credit'
-python models/erwin/build_evidence.py --font 'C:/Windows/Fonts/consola.ttf'
+python models/erwin/demo.py check    # целостность ссылок и правила тестового набора
+python models/erwin/demo.py queries  # все десять запросов раздела 6
+python models/erwin/demo.py stop     # после закрытия клиентских сеансов
+python models/erwin/demo.py start    # запустить без входа в psql
 ```
 
-После этого соберите PNG из файлов `models/plantuml/validation_*.puml`
-командой PlantUML, приведённой выше, и дважды запустите XeLaTeX для
-`docs/doklad.tex` из каталога `docs`.
+### Создание с нуля и перенос
+
+На другом компьютере с указанными зависимостями один раз выполните
+`python models/erwin/demo.py init`. Кластер и журнал размещаются в
+`%LOCALAPPDATA%\DIS\validation_credit`. При наличии этого каталога программа
+прерывает инициализацию, сохраняя существующие данные. Служба Windows
+не устанавливается. После перезагрузки достаточно команды `psql` из примера выше.
+
+Порядок файлов в `models/erwin` для ручной установки на чистом экземпляре
+PostgreSQL с настроенным подключением следующий.
+
+1. Выполните `create_database.sql` через `psql` от администратора в базе
+   `postgres`. В интерактивном сеансе администратора задайте пароль командой
+   `\password validation_owner`.
+2. Подключитесь как `validation_owner` к `validation_credit`. Выполните
+   `install_physical_schema.sql`, затем `load_demo.sql` и `verify_demo.sql`.
+   Для просмотра результатов выполните `validation_queries.sql`.
+3. Для импорта модели в erwin используйте `physical_schema.sql`. Это также
+   самостоятельный вариант создания структуры в пустой базе, эквивалентный
+   `install_physical_schema.sql`. Достаточно одного из двух вариантов.
+
+Файл `models/erwin/validation_credit.dump` содержит готовую структуру и данные.
+Вместо шага 2 в пустой базе можно восстановить архив с помощью клиента PostgreSQL 18.
+Укажите хост и порт целевого экземпляра через `PGHOST` и `PGPORT`.
+
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\pg_restore.exe' --exit-on-error --single-transaction --no-owner -U validation_owner -d validation_credit models/erwin/validation_credit.dump
+```
+
+### Обновление отчёта
+
+Для генерации CSV, результатов запросов и графиков нужны Matplotlib и Pillow.
+Команда `backup` обновляет резервную копию в проекте.
+
+```powershell
+python models/erwin/demo.py check
+python models/erwin/demo.py evidence
+python models/erwin/demo.py backup
+```
+
+Если структура изменилась, обновите PNG из
+`models/plantuml/validation_physical.puml` командой PlantUML, приведённой выше.
+Сверьте текстовые выводы с результатами запросов. Дважды соберите
+`docs/doklad.tex` через XeLaTeX из каталога `docs`.
 
 ## Что умеет окно
 
