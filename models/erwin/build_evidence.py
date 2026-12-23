@@ -158,6 +158,19 @@ def result_image(name, blocks, font_path):
     image.save(FIGURES / f'{name}.png', dpi=(180, 180))
 
 
+def table_listings():
+    source = (HERE / 'physical_schema.sql').read_text(encoding='utf-8')
+    blocks = []
+    for match in re.finditer(r'^CREATE TABLE public\.(\w+) \(.*?^\);', source, re.M | re.S):
+        name = match[1]
+        if name == 'application':
+            continue  # Listed in section 6.4.
+        if name in {'natural_person', 'consent', 'financial_statement', 'conclusion', 'indicator_assessment'}:
+            blocks.append(r'\clearpage')
+        blocks.extend([r'\begin{lstlisting}', match[0], r'\end{lstlisting}'])
+    write_text(DOCS / 'razdely' / 'validation_tables.tex', '\n'.join(blocks) + '\n')
+
+
 def query_results(db, font):
     source = (HERE / 'validation_queries.sql').read_text(encoding='utf-8')
     parts = re.split(r'^-- \[(\d\d[a-z]?)\] (.+)\n', source, flags=re.MULTILINE)
@@ -178,11 +191,12 @@ def query_results(db, font):
             blocks = [('Результат PostgreSQL, свод по месяцам', [['День', *months],
                        *[[day, *map(str, amounts)] for day, amounts in zip(weekdays, values, strict=True)]])]
         result_image(f'validation_query_{number:02}', blocks, font)
-    latex = []
+    main_query, appendix = [], []
     titles = {1: 'Организация и её участники', 3: 'Цепочка владения и косвенные доли',
               4: 'Проверка решения по заявке ЗАЯВ-010'}
     for number, queries in code:
-        if number in (3, 4, 5, 7, 9):
+        latex = main_query if number == 3 else appendix
+        if number in (4, 5, 7, 9):
             latex.append(r'\clearpage')
         title = titles.get(number, results[number][0][0])
         latex.append(f'\\noindent\\textbf{{Запрос {number}. {title}.}}\\par\\nopagebreak\n')
@@ -195,7 +209,8 @@ def query_results(db, font):
                      f'{{validation_query_{number:02}.png}}\n'
                      f'\\caption{{{title}}}\n'
                      f'\\label{{fig:validation-query-{number}}}\n\\end{{figure}}\n')
-    write_text(DOCS / 'razdely' / 'validation_query_results.tex', '\n'.join(latex))
+    write_text(DOCS / 'razdely' / 'validation_query_3.tex', '\n'.join(main_query))
+    write_text(DOCS / 'razdely' / 'validation_query_results.tex', '\n'.join(appendix))
     plot_reports(results, weekdays, months, values)
 
 
@@ -306,13 +321,16 @@ def schema_and_samples(db, font):
         FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid
         JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = k.conkey[1]
         WHERE k.contype IN ('p','u') AND k.connamespace = 'public'::regnamespace AND cardinality(k.conkey) = 1''')
-    keys = {(table, column): 'PK' if flag == 'p' else 'UQ' for table, column, flag in unique}
+    keys = {(table, column): 'PK' if flag == 'p' else 'UNIQUE' for table, column, flag in unique}
     refs = {(table, column): f'{parent}.{field}' for table, column, parent, field, _ in foreign}
+    key_flags = {}
     by_table = defaultdict(list)
     for table, column, dtype, required in columns:
-        flags = ' / '.join(filter(None, [keys.get((table, column)), 'FK' if (table, column) in refs else '',
-                                         'NULL' if required == 'f' else '']))
-        by_table[table].append((column, dtype, flags))
+        field = (table, column)
+        flags = ' / '.join(filter(None, [keys.get(field), 'FK' if field in refs else '']))
+        key_flags[field] = flags
+        diagram_flags = flags or ('NULL' if required == 'f' else '')
+        by_table[table].append((column, dtype, diagram_flags))
     examples = {}
     for table, attributes in by_table.items():
         fields = [column for column, _, _ in attributes]
@@ -321,10 +339,9 @@ def schema_and_samples(db, font):
         examples[table] = dict(zip(fields, values, strict=True))
     mapping = []
     for table, column, dtype, required in columns:
-        flags = next(flags for field, _, flags in by_table[table] if field == column)
         source = 'reference_values.sql' if table not in SAMPLE_FIELDS else 'load_demo.sql'
         source_field = refs.get((table, column), f'{table}.{column} в сценарии')
-        mapping.append((table, column, dtype, flags, refs.get((table, column), ''),
+        mapping.append((table, column, dtype, key_flags[table, column], refs.get((table, column), ''),
                         'да' if required == 'f' else 'нет', 'без DEFAULT', 'NULL' if required == 'f' else 'отклонение строки',
                         examples[table][column], source, 'public', source_field, dtype))
     write_csv('etl_attributes.csv', ['Таблица', 'Атрибут', 'Тип и точность', 'Ключ', 'Ссылка', 'NULL',
@@ -353,6 +370,8 @@ skinparam ArrowColor #40566B''')
             for column, dtype, flags in by_table[table]:
                 if table in tables or flags == 'PK':
                     puml.append(f'  {column} : {dtype}' + (f' [{flags}]' if flags else ''))
+            if table in external:
+                puml.append('  ...')
             puml.append('}')
         for table, column, parent, _, required in connections:
             cardinality = '1' if required == 't' else '0..1'
@@ -487,6 +506,7 @@ def main():
     args = parser.parse_args()
     db = Database(args.psql)
     columns, counts = schema_and_samples(db, args.font)
+    table_listings()
     query_results(db, args.font)
     sizes(db, columns, counts)
 

@@ -1,0 +1,45 @@
+\noindent\textbf{Запрос 3. Цепочка владения и косвенные доли.}\par\nopagebreak
+
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\footnotesize]
+WITH RECURSIVE edges AS (
+    SELECT id, owner_id, owned_entity_id, share FROM ownership WHERE owner_id = 1
+    UNION
+    SELECT o.id, o.owner_id, o.owned_entity_id, o.share
+    FROM edges AS e JOIN ownership AS o ON o.owner_id = e.owned_entity_id
+)
+SELECT * FROM edges ORDER BY id;
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\footnotesize]
+WITH RECURSIVE organizations(id) AS (
+    SELECT id FROM legal_entity WHERE id = 1
+    UNION
+    SELECT o.owned_entity_id
+    FROM organizations AS e JOIN ownership AS o ON o.owner_id = e.id
+)
+SELECT p.id, p.legal_entity_id, p.person_id, n.last_name, n.first_name,
+       n.patronymic, p.role, p.ownership_share
+FROM organizations AS e
+JOIN participation AS p ON p.legal_entity_id = e.id
+JOIN natural_person AS n ON n.id = p.person_id
+ORDER BY p.legal_entity_id, p.id;
+\end{lstlisting}
+
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\footnotesize]
+WITH RECURSIVE paths(entity_id, route, fraction) AS (
+    SELECT id, ARRAY[id], 1::numeric FROM legal_entity WHERE id = 1
+    UNION ALL
+    SELECT o.owned_entity_id, p.route || o.owned_entity_id, p.fraction * o.share / 100
+    FROM paths AS p JOIN ownership AS o ON o.owner_id = p.entity_id
+    WHERE NOT o.owned_entity_id = ANY(p.route)
+)
+SELECT array_to_string(route, ' > ') AS route, round(fraction * 100, 4) AS share_pct
+FROM paths WHERE cardinality(route) > 2 ORDER BY route;
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{validation_query_03.png}
+\caption{Цепочка владения и косвенные доли}
+\label{fig:validation-query-3}
+\end{figure}

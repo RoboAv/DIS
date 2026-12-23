@@ -1,6 +1,7 @@
 \setlength{\parskip}{0.45em}
 \section[Логическое проектирование]{\raggedright Логическое проектирование}
 \subsection[ER-диаграмма базы данных]{\raggedright ER-диаграмма базы данных}
+На рисунке~\ref{fig:logical-er} представлены отношения, их атрибуты и кратности связей. Первичный ключ расположен над чертой, метка \texttt{FK} обозначает внешний ключ, знак \texttt{?}~--- необязательный атрибут.\par
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{logical_er_elk.png}
@@ -195,9 +196,10 @@ R_{\text{рез}} &= T_2[\ra{id},\ra{refusal_reason}]
 \end{singlespace}
 \clearpage
 \subsection[Диаграмма логического взаимодействия]{\raggedright Диаграмма логического взаимодействия}
+Порядок действий при подаче заявки показан на рисунке~\ref{fig:sequence-submission}, при внесении новых позиций~--- на рисунке~\ref{fig:sequence-add-positions}, при вынесении решения~--- на рисунке~\ref{fig:sequence}.\par
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{sequence_submission_elk.png}
+\includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{sequence_submission_elk.png}
 \caption{Подача заявки}
 \label{fig:sequence-submission}
 \end{figure}

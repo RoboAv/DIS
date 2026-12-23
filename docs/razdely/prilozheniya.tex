@@ -1,0 +1,32 @@
+\clearpage
+\section*{Приложение А. Создание таблиц базы данных}
+\label{app:tables}
+\addcontentsline{toc}{section}{Приложение А. Создание таблиц базы данных}
+Определения 20 таблиц взяты из файла \texttt{physical\_schema.sql}. Запрос на создание таблицы \texttt{application} приведён в п.~6.4. Его выполняют после создания \texttt{credit\_terms} и до создания таблиц, которые ссылаются на заявку.\par
+
+\begin{singlespace}
+\lstset{language=SQL,basicstyle=\ttfamily\fontsize{10pt}{11pt}\selectfont,breakindent=1.5em}
+\input{razdely/validation_tables}
+\end{singlespace}
+
+\clearpage
+\section*{Приложение Б. SQL-запросы и их результаты}
+\label{app:queries}
+\addcontentsline{toc}{section}{Приложение Б. SQL-запросы и их результаты}
+Нумерация запросов соответствует п.~4.3. Запрос 3 приведён в п.~6.6. Тексты всех запросов хранятся в файле \texttt{validation\_queries.sql}.\par
+
+По заданному ИНН найдена действующая организация ООО <<Вектор Демо>>. Для неё зарегистрированы две связи с физическими лицами: учредитель с долей 26\% и руководитель без указанной доли (рис.~\ref{fig:validation-query-1}).\par
+
+За февраль 2026 года отобраны четыре заявки со статусом <<Завершена>>. Две поступили через интернет-банк, по одной~--- через офис и менеджера (рис.~\ref{fig:validation-query-2}).\par
+
+По заявке ЗАЯВ-010 обе обязательные проверки пройдены. Коэффициент ликвидности 1,50 оказался ниже порога 1,60, поэтому зафиксированы блокирующая оценка и отказ с высоким уровнем риска (рис.~\ref{fig:validation-query-4}).\par
+
+В запросах 1 и 4 связанные списки выведены отдельно, чтобы исключить дублирование строк при соединении. В запросе 7 результат из 84 строк представлен в виде матрицы. Выводы по запросам 5--10 приведены в п.~\ref{sec:validation-reports}.\par
+\clearpage
+\begin{singlespace}
+\setlength{\intextsep}{5pt}
+\captionsetup{skip=4pt}
+\lstset{aboveskip=3pt,belowskip=3pt}
+\renewcommand{\footnotesize}{\fontsize{10pt}{11pt}\selectfont}
+\input{razdely/validation_query_results}
+\end{singlespace}

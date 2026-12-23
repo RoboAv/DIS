@@ -25,8 +25,8 @@ entity "legal_entity" as legal_entity {
   id : bigint [PK]
   name : text
   legal_form : text
-  tin : character varying(10) [UQ]
-  ogrn : character varying(13) [UQ]
+  tin : character varying(10) [UNIQUE]
+  ogrn : character varying(13) [UNIQUE]
   okved_code : text
   status : legal_entity_status
   address : text
@@ -49,8 +49,8 @@ entity "ownership" as ownership {
 }
 entity "consent" as consent {
   id : bigint [PK]
-  person_id : bigint [FK / NULL]
-  legal_entity_id : bigint [FK / NULL]
+  person_id : bigint [FK]
+  legal_entity_id : bigint [FK]
   processing_purpose : text
   basis : text
   valid_until : date
@@ -80,7 +80,7 @@ entity "application" as application {
   id : bigint [PK]
   legal_entity_id : bigint [FK]
   credit_terms_id : bigint [FK]
-  number : text [UQ]
+  number : text [UNIQUE]
   application_date : date
   channel_code : text [FK]
   amount : numeric(18,2)
@@ -126,6 +126,7 @@ entity "collateral" as collateral {
 }
 entity "legal_entity" as legal_entity #E3E9EE {
   id : bigint [PK]
+  ...
 }
 application_channel "1" -- "0..*" application : channel_code
 credit_terms "1" -- "0..*" application : credit_terms_id
@@ -151,8 +152,8 @@ skinparam ArrowColor #40566B
 entity "mandatory_check" as mandatory_check {
   id : bigint [PK]
   application_id : bigint [FK]
-  consent_id : bigint [FK / NULL]
-  participation_id : bigint [FK / NULL]
+  consent_id : bigint [FK]
+  participation_id : bigint [FK]
   type_code : text [FK]
   rule : text
   result : check_result
@@ -171,7 +172,7 @@ entity "check_document" as check_document {
   id : bigint [PK]
   mandatory_check_id : bigint [FK]
   file_name : text
-  storage_key : text [UQ]
+  storage_key : text [UNIQUE]
   document_type : text
   document_date : date
 }
@@ -188,19 +189,22 @@ entity "check_type" as check_type {
 }
 entity "user_account" as user_account {
   id : bigint [PK]
-  login : text [UQ]
+  login : text [UNIQUE]
   password_hash : text
   role : user_role
   status : account_status
 }
 entity "application" as application #E3E9EE {
   id : bigint [PK]
+  ...
 }
 entity "consent" as consent #E3E9EE {
   id : bigint [PK]
+  ...
 }
 entity "participation" as participation #E3E9EE {
   id : bigint [PK]
+  ...
 }
 mandatory_check "1" -- "0..*" check_document : mandatory_check_id
 application "1" -- "0..*" conclusion : application_id
@@ -235,7 +239,7 @@ entity "financial_statement" as financial_statement {
 }
 entity "indicator" as indicator {
   id : bigint [PK]
-  financial_statement_id : bigint [FK / NULL]
+  financial_statement_id : bigint [FK]
   kind : text
   period_start : date
   period_end : date
@@ -253,12 +257,15 @@ entity "indicator_assessment" as indicator_assessment {
 }
 entity "application" as application #E3E9EE {
   id : bigint [PK]
+  ...
 }
 entity "currency" as currency #E3E9EE {
   code : text [PK]
+  ...
 }
 entity "legal_entity" as legal_entity #E3E9EE {
   id : bigint [PK]
+  ...
 }
 currency "1" -- "0..*" financial_statement : currency_code
 legal_entity "1" -- "0..*" financial_statement : legal_entity_id

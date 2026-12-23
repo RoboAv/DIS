@@ -31,8 +31,8 @@ entity "legal_entity" as Company {
   --
   name
   legal_form
-  tin (AK1)
-  ogrn (AK2)
+  tin
+  ogrn
   okved_code
   status
   address
@@ -97,7 +97,7 @@ entity "application" as Request {
   --
   legal_entity_id (FK)
   credit_terms_id (FK)
-  number (AK1)
+  number
   application_date
   channel_code (FK)
   amount
@@ -215,7 +215,7 @@ entity "currency" as currency {
 entity "user_account" as Account {
   id
   --
-  login (AK1)
+  login
   password_hash
   role
   status
@@ -249,7 +249,7 @@ Check ||--o{ Result
 Account ||--o{ Result
 
 legend bottom
-IE cardinalities. Primary key above the line. FK = foreign key, AK = alternate key, ? = optional.
+IE cardinalities. Primary key above the line. FK = foreign key, ? = optional.
 Solid lines show relationships. Foreign keys are outside the primary keys.
 A consent has exactly one grantor. An application requires at least one check after submission.
 The application's amount uses the currency of its credit terms.
